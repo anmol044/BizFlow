@@ -8,9 +8,7 @@ export default function AccountLink() {
     [done, finish] = useState(false);
   async function post(action: string, data: object) {
     const result = await fetch(
-      (import.meta.env.VITE_API_URL ?? "http://localhost:4000") +
-        "/api/v1/auth/" +
-        action,
+      (import.meta.env.VITE_API_URL ?? "") + "/api/v1/auth/" + action,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

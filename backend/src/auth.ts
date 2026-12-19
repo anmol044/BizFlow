@@ -11,11 +11,23 @@ export type Security = {
   deliver?: (to: string, kind: string, token: string) => Promise<void>;
 };
 export const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
-const password = z
+export const username = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9._-]{3,32}$/);
+export const password = z
   .string()
   .min(12)
   .refine((p) => Buffer.byteLength(p) <= 72);
 const credentials = z.strictObject({ email, password });
+const loginInput = z.union([
+  credentials,
+  z.strictObject({
+    identifier: z.string().trim().min(1).max(254),
+    password,
+  }),
+]);
 export const token = () => randomBytes(32).toString("hex");
 export const digest = (s: string) =>
   createHash("sha256").update(s).digest("hex");
@@ -58,7 +70,13 @@ export function authentication(
       },
       include: {
         user: {
-          select: { id: true, name: true, email: true, platformAdmin: true },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            loginId: true,
+            platformAdmin: true,
+          },
         },
       },
     });
@@ -81,7 +99,31 @@ export function authentication(
       .cookie("refresh", raw, { ...refreshCookie, expires: s.expiresAt });
     send(res, { userId: s.userId });
   }
-  router.get("/me", identify, (_req, res) => send(res, res.locals.user));
+  router.get("/me", identify, async (_req, res) => {
+    const memberships = await db.businessMember.findMany({
+      where: {
+        userId: res.locals.userId,
+        isActive: true,
+        business: { archivedAt: null },
+      },
+      select: {
+        role: true,
+        business: { select: { id: true, name: true } },
+      },
+      orderBy: [{ business: { name: "asc" } }, { businessId: "asc" }],
+    });
+    send(res, {
+      id: res.locals.user.id,
+      name: res.locals.user.name,
+      email: res.locals.user.email,
+      loginId: res.locals.user.loginId,
+      businesses: memberships.map((m) => ({
+        id: m.business.id,
+        name: m.business.name,
+        role: m.role,
+      })),
+    });
+  });
   router.use(
     rateLimit({
       windowMs: 60000,
@@ -110,8 +152,14 @@ export function authentication(
   });
   const dummy = bcrypt.hash(token(), 12);
   router.post("/login", async (req, res) => {
-    const input = credentials.parse(req.body);
-    const user = await db.user.findUnique({ where: { email: input.email } });
+    const input = loginInput.parse(req.body);
+    const where =
+      "email" in input
+        ? { email: input.email }
+        : input.identifier.includes("@")
+          ? { email: email.parse(input.identifier) }
+          : { loginId: username.parse(input.identifier) };
+    const user = await db.user.findUnique({ where });
     const ok = await bcrypt.compare(
       input.password,
       user?.passwordHash ?? (await dummy),
@@ -119,6 +167,12 @@ export function authentication(
     if (!ok || !user) return fail(res, 401, "INVALID_CREDENTIALS");
     const raw = token();
     const session = await db.$transaction(async (tx) => {
+      const memberships = await tx.businessMember.findMany({
+        where: { userId: user.id },
+        select: { isActive: true },
+      });
+      if (memberships.length > 0 && !memberships.some((m) => m.isActive))
+        return null;
       const current = await tx.user.update({
         where: { id: user.id, passwordHash: user.passwordHash },
         data: { audits: { create: { action: "login" } } },
@@ -131,6 +185,7 @@ export function authentication(
         },
       });
     });
+    if (!session) return fail(res, 403, "ACCOUNT_DISABLED");
     await issue(res, session, raw);
   });
   router.post("/refresh", async (req, res) => {
@@ -211,12 +266,14 @@ export function authentication(
     const input = z
       .strictObject({ token: z.string().length(64) })
       .parse(req.body);
+    const userEmail: string | null = res.locals.user.email;
+    if (!userEmail) return fail(res, 400, "INVALID_LINK");
     const userId = res.locals.userId;
     const ok = await db.$transaction(async (tx) => {
       const [invite] = await tx.invitation.updateManyAndReturn({
         where: {
           digest: digest(input.token),
-          email: res.locals.user.email,
+          email: userEmail,
           acceptedAt: null,
           expiresAt: { gt: new Date() },
           business: { archivedAt: null },

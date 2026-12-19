@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
 import type { PrismaClient } from "@prisma/client";
 import { businesses } from "./business.js";
+import { catalogRouter } from "./inventory.js";
 import { send, fail, errors } from "./http.js";
 export function createApp(
   db: PrismaClient,
@@ -51,11 +52,14 @@ export function createApp(
     });
     app.use("/api/v1/auth", auth.router);
   }
+  const identify =
+    typeof security === "function" ? security : auth!.identify;
+  app.use("/api/v1/catalog", catalogRouter(db, identify));
   app.use(
     "/api/v1/businesses",
     businesses(
       db,
-      typeof security === "function" ? security : auth!.identify,
+      identify,
       typeof security === "function" ? undefined : security.deliver,
     ),
   );

@@ -1,8 +1,23 @@
-import { digest, email, token, type Security } from "./auth.js";
+import {
+  digest,
+  email,
+  password,
+  token,
+  username,
+  type Security,
+} from "./auth.js";
+import bcrypt from "bcryptjs";
 import { Router, type RequestHandler } from "express";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { send, fail } from "./http.js";
+import { attachInventoryRoutes } from "./inventory.js";
+import { attachBillingRoutes } from "./billing.js";
+import { attachExpenseRoutes } from "./expenses.js";
+import { attachInvoiceRoutes } from "./invoices.js";
+import { attachPurchaseRoutes } from "./purchases.js";
+import { attachAccountingRoutes } from "./accounting.js";
+import { attachDashboardRoutes } from "./dashboard.js";
 const profile = z.strictObject({
   name: z.string().trim().min(1).max(120),
   address: z.string().trim().max(500).optional(),
@@ -51,7 +66,7 @@ export function businesses(
       await db.business.findMany({
         where: {
           archivedAt: null,
-          members: { some: { userId: res.locals.userId } },
+          members: { some: { userId: res.locals.userId, isActive: true } },
           name: { contains: q, mode: "insensitive" },
         },
         orderBy: [{ name: sort }, { id: "asc" }],
@@ -66,6 +81,7 @@ export function businesses(
       where: {
         businessId,
         userId: res.locals.userId,
+        isActive: true,
         business: { archivedAt: null },
       },
       include: { business: { include: { settings: true } } },
@@ -79,10 +95,24 @@ export function businesses(
   );
   const owner: RequestHandler = (_req, res, next) =>
     res.locals.member.role === "OWNER" ? next() : fail(res, 403, "FORBIDDEN");
+  const manager: RequestHandler = (_req, res, next) =>
+    res.locals.member.role === "EMPLOYEE"
+      ? fail(res, 403, "FORBIDDEN")
+      : next();
   const role = z.enum(["MANAGER", "EMPLOYEE"]);
-  router.get("/:id/members", async (req, res) => {
-    if (res.locals.member.role === "EMPLOYEE")
-      return fail(res, 403, "FORBIDDEN");
+  const staffCreate = z.strictObject({
+    name: z.string().trim().min(1).max(100),
+    username,
+    password,
+    role: z.enum(["OWNER", "MANAGER", "EMPLOYEE"]).default("EMPLOYEE"),
+  });
+  const staffUpdate = z
+    .strictObject({
+      isActive: z.boolean().optional(),
+      password: password.optional(),
+    })
+    .refine((v) => v.isActive !== undefined || v.password !== undefined);
+  router.get("/:id/members", manager, async (req, res) => {
     const { limit, page } = listing.parse(req.query);
     send(
       res,
@@ -90,13 +120,122 @@ export function businesses(
         where: { businessId: res.locals.member.businessId },
         select: {
           role: true,
-          user: { select: { id: true, name: true, email: true } },
+          isActive: true,
+          user: { select: { id: true, name: true, email: true, loginId: true } },
         },
         orderBy: { userId: "asc" },
         take: limit,
         skip: (page - 1) * limit,
       }),
     );
+  });
+  router.post("/:id/staff", manager, async (req, res) => {
+    const input = staffCreate.parse(req.body);
+    if (input.role === "OWNER") return fail(res, 403, "FORBIDDEN");
+    if (res.locals.member.role !== "OWNER" && input.role !== "EMPLOYEE")
+      return fail(res, 403, "FORBIDDEN");
+    const businessId = res.locals.member.businessId;
+    const actorId = res.locals.userId;
+    const passwordHash = await bcrypt.hash(input.password, 12);
+    const created = await db.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name: input.name,
+          loginId: input.username,
+          email: null,
+          passwordHash,
+        },
+        select: { id: true, name: true, email: true, loginId: true },
+      });
+      await tx.businessMember.create({
+        data: {
+          businessId,
+          userId: user.id,
+          role: input.role,
+          createdById: actorId,
+          isActive: true,
+        },
+      });
+      await tx.auditLog.create({
+        data: {
+          businessId,
+          actorId,
+          targetId: user.id,
+          action: "staff.created",
+        },
+      });
+      return { ...user, role: input.role, isActive: true };
+    });
+    send(res, created, 201);
+  });
+  router.patch("/:id/staff/:userId", manager, async (req, res) => {
+    const userId = z.uuid().parse(req.params.userId);
+    const input = staffUpdate.parse(req.body);
+    const businessId = res.locals.member.businessId;
+    const actorId = res.locals.userId;
+    const actorRole = res.locals.member.role;
+    const passwordHash =
+      input.password !== undefined
+        ? await bcrypt.hash(input.password, 12)
+        : undefined;
+    const result = await db.$transaction(async (tx) => {
+      const target = await tx.businessMember.findUnique({
+        where: { businessId_userId: { businessId, userId } },
+        select: {
+          role: true,
+          isActive: true,
+          user: { select: { id: true, name: true, email: true, loginId: true } },
+        },
+      });
+      if (!target) return { status: 404 as const, code: "NOT_FOUND" };
+      if (target.role === "OWNER")
+        return { status: 403 as const, code: "FORBIDDEN" };
+      if (actorRole === "MANAGER" && target.role !== "EMPLOYEE")
+        return { status: 403 as const, code: "FORBIDDEN" };
+      let isActive = target.isActive;
+      if (input.isActive !== undefined) {
+        const updated = await tx.businessMember.update({
+          where: { businessId_userId: { businessId, userId } },
+          data: { isActive: input.isActive },
+          select: { isActive: true },
+        });
+        isActive = updated.isActive;
+        await tx.auditLog.create({
+          data: {
+            businessId,
+            actorId,
+            targetId: userId,
+            action: "staff.updated",
+          },
+        });
+      }
+      if (passwordHash !== undefined) {
+        await tx.user.update({
+          where: { id: userId },
+          data: { passwordHash },
+        });
+        await tx.auditLog.create({
+          data: {
+            businessId,
+            actorId,
+            targetId: userId,
+            action: "staff.password_reset",
+          },
+        });
+      }
+      if (input.isActive === false || passwordHash !== undefined) {
+        await tx.refreshSession.updateMany({
+          where: { userId, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      }
+      return {
+        status: 200 as const,
+        data: { ...target.user, role: target.role, isActive },
+      };
+    });
+    if (result.status !== 200) return fail(res, result.status, result.code);
+    send(res, result.data);
   });
   router.patch("/:id", owner, async (req, res) => {
     const { locale, ...data } = profile
@@ -180,5 +319,12 @@ export function businesses(
     .route("/:id/members/:userId")
     .patch(owner, change)
     .delete(owner, change);
+  attachInventoryRoutes(router, db, manager);
+  attachBillingRoutes(router, db, manager);
+  attachExpenseRoutes(router, db, manager);
+  attachInvoiceRoutes(router, db, manager);
+  attachPurchaseRoutes(router, db, manager);
+  attachAccountingRoutes(router, db, owner);
+  attachDashboardRoutes(router, db, owner, manager);
   return router;
 }

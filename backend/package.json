@@ -12,6 +12,8 @@
     "generate": "prisma generate",
     "migrate": "prisma migrate deploy",
     "seed": "tsx prisma/seed.ts",
+    "seed:catalog": "tsx prisma/seedCatalog.ts",
+    "backfill:accounting": "tsx prisma/backfillAccounting.ts",
     "test:integration": "vitest run --config vitest.integration.ts",
     "test:isolated": "node isolated.mjs"
   },

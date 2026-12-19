@@ -13,34 +13,169 @@ enum Role {
   EMPLOYEE
 }
 
+enum CatalogSource {
+  SEED
+  ADMIN
+}
+
+enum PackUnit {
+  g
+  kg
+  ml
+  L
+  pcs
+  pack
+}
+
+enum BaseUnit {
+  pcs
+  kg
+  L
+}
+
+enum ItemType {
+  PACKAGED
+  LOOSE
+}
+
+enum StockReason {
+  STOCK_IN
+  SALE
+  ADJUSTMENT
+  DAMAGE
+}
+
+enum CustomerLedgerType {
+  CREDIT_SALE
+  PAYMENT_RECEIVED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  DEBIT_CARD
+  CREDIT_CARD
+  UDHAAR
+}
+
+enum BillStatus {
+  COMPLETED
+  VOIDED
+}
+
+enum BillPaymentStatus {
+  PAID
+  PARTIAL
+  DUE
+}
+
+enum DiscountType {
+  FLAT
+  NONE
+}
+
+enum ExpenseCategory {
+  TEA_SNACKS
+  UTILITIES
+  DELIVERY
+  SUPPLIES
+  MAINTENANCE
+  STAFF_ADVANCE
+  OTHER
+}
+
+enum PurchasePaymentMethod {
+  CASH
+  UPI
+  DEBIT_CARD
+  CREDIT_CARD
+  CREDIT
+}
+
+enum SupplierLedgerType {
+  CREDIT_PURCHASE
+  PAYMENT_MADE
+}
+
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+
+enum JournalSourceType {
+  OPENING_BALANCE
+  PURCHASE
+  SUPPLIER_PAYMENT
+  SALE
+  COGS
+  CUSTOMER_PAYMENT
+  EXPENSE
+  EXPENSE_VOID
+  STOCK_ADJUSTMENT
+  OWNER_CAPITAL
+  OWNER_DRAWING
+  TRANSFER
+  TAX_PAYMENT
+  REVERSAL
+}
+
 model User {
-  sessions      RefreshSession[]
-  resetHash     String?          @unique
-  resetUntil    DateTime?
-  audits        AuditLog[]
-  id            String           @id @default(uuid()) @db.Uuid
-  email         String           @unique
-  name          String
-  passwordHash  String
-  platformAdmin Boolean          @default(false)
-  memberships   BusinessMember[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  sessions                     RefreshSession[]
+  resetHash                    String?               @unique
+  resetUntil                   DateTime?
+  audits                       AuditLog[]
+  stockMovements               StockMovement[]
+  createdLedgerEntries         CustomerLedgerEntry[]
+  createdBills                 Bill[]
+  createdExpenses              Expense[]             @relation("ExpenseCreatedBy")
+  voidedExpenses               Expense[]             @relation("ExpenseVoidedBy")
+  createdPurchases             Purchase[]
+  createdSupplierLedgerEntries SupplierLedgerEntry[]
+  createdJournalEntries        JournalEntry[]
+  id                           String                @id @default(uuid()) @db.Uuid
+  email                String?               @unique
+  loginId              String?               @unique
+  name                 String
+  passwordHash         String
+  platformAdmin        Boolean               @default(false)
+  memberships          BusinessMember[]
+  createdMembers       BusinessMember[]      @relation("CreatedMembers")
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 }
 
 model Business {
-  invitations Invitation[]
-  audits      AuditLog[]
-  id          String            @id @default(uuid()) @db.Uuid
-  name        String
-  address     String?
-  phone       String?
-  gstin       String?
-  members     BusinessMember[]
-  settings    BusinessSettings?
-  archivedAt  DateTime?
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  invitations           Invitation[]
+  audits                AuditLog[]
+  storeProducts         StoreProduct[]
+  stockMovements        StockMovement[]
+  customers             Customer[]
+  customerLedgerEntries CustomerLedgerEntry[]
+  bills                 Bill[]
+  billSettlements       BillSettlement[]
+  expenses              Expense[]
+  suppliers             Supplier[]
+  purchases             Purchase[]
+  supplierLedgerEntries SupplierLedgerEntry[]
+  purchaseSettlements   PurchaseSettlement[]
+  ledgerAccounts        LedgerAccount[]
+  journalEntries        JournalEntry[]
+  isGstRegistered       Boolean               @default(false)
+  nextBillNumber        Int                   @default(1)
+  nextPurchaseNumber    Int                   @default(1)
+  id                    String                @id @default(uuid()) @db.Uuid
+  name                  String
+  address               String?
+  phone                 String?
+  gstin                 String?
+  members               BusinessMember[]
+  settings              BusinessSettings?
+  archivedAt            DateTime?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
 }
 
 model BusinessSettings {
@@ -52,13 +187,16 @@ model BusinessSettings {
 }
 
 model BusinessMember {
-  businessId String   @db.Uuid
-  userId     String   @db.Uuid
-  role       Role
-  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Restrict)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  businessId  String   @db.Uuid
+  userId      String   @db.Uuid
+  role        Role
+  createdById String?  @db.Uuid
+  createdBy   User?    @relation("CreatedMembers", fields: [createdById], references: [id], onDelete: Restrict)
+  isActive    Boolean  @default(true)
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@id([businessId, userId])
   @@index([userId])
@@ -104,4 +242,404 @@ model Invitation {
   updatedAt  DateTime  @updatedAt
 
   @@unique([businessId, email])
+}
+
+model CatalogProduct {
+  id                String           @id @default(uuid()) @db.Uuid
+  brand             String
+  name              String
+  category          String
+  isLoosePreset     Boolean          @default(false)
+  defaultGstRatePct Decimal          @default(0) @db.Decimal(5, 2)
+  hsnCode           String?
+  source            CatalogSource    @default(SEED)
+  variants          CatalogVariant[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([brand, name])
+  @@index([category])
+}
+
+model CatalogVariant {
+  id               String         @id @default(uuid()) @db.Uuid
+  catalogProductId String         @db.Uuid
+  catalogProduct   CatalogProduct @relation(fields: [catalogProductId], references: [id], onDelete: Restrict)
+  packLabel        String
+  unit             PackUnit
+  barcode          String?        @unique
+  referenceMrp     Decimal?       @db.Decimal(12, 2)
+  storeProducts    StoreProduct[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([catalogProductId, packLabel])
+}
+
+model StoreProduct {
+  id                          String          @id @default(uuid()) @db.Uuid
+  businessId                  String          @db.Uuid
+  business                    Business        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  catalogVariantId            String?         @db.Uuid
+  catalogVariant              CatalogVariant? @relation(fields: [catalogVariantId], references: [id], onDelete: Restrict)
+  itemType                    ItemType
+  brand                       String?
+  name                        String
+  packLabel                   String?
+  category                    String?
+  barcode                     String?
+  hsnCode                     String?
+  baseUnit                    BaseUnit
+  currentQty                  Decimal         @default(0) @db.Decimal(12, 3)
+  mrp                         Decimal?        @db.Decimal(12, 2)
+  sellingPrice                Decimal         @db.Decimal(12, 2)
+  lastPurchasePrice           Decimal?        @db.Decimal(12, 2)
+  avgUnitCost                 Decimal?        @db.Decimal(14, 4)
+  purchasePriceIsTaxInclusive Boolean         @default(false)
+  gstRatePct                  Decimal         @default(0) @db.Decimal(5, 2)
+  priceIsTaxInclusive         Boolean         @default(true)
+  lowStockThreshold           Decimal?        @db.Decimal(12, 3)
+  trackExpiry                 Boolean         @default(false)
+  isActive                    Boolean         @default(true)
+  movements                   StockMovement[]
+  billItems                   BillItem[]
+  purchaseItems               PurchaseItem[]
+  createdAt                   DateTime        @default(now())
+  updatedAt                   DateTime        @updatedAt
+
+  @@unique([businessId, catalogVariantId])
+  @@index([businessId, isActive])
+  @@index([businessId, barcode])
+}
+
+model StockMovement {
+  id                 String       @id @default(uuid()) @db.Uuid
+  businessId         String       @db.Uuid
+  business           Business     @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  storeProductId     String       @db.Uuid
+  storeProduct       StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Restrict)
+  deltaQty           Decimal      @db.Decimal(12, 3)
+  unitCost           Decimal?     @db.Decimal(12, 2)
+  costIsTaxInclusive Boolean?
+  reason             StockReason
+  note               String?
+  expiryDate         DateTime?
+  purchaseId         String?      @db.Uuid
+  purchase           Purchase?    @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  createdByUserId    String       @db.Uuid
+  createdBy          User         @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt          DateTime     @default(now())
+
+  @@index([businessId, storeProductId, createdAt])
+}
+
+model Customer {
+  id             String                @id @default(uuid()) @db.Uuid
+  businessId     String                @db.Uuid
+  business       Business              @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  name           String
+  phone          String?
+  currentBalance Decimal               @default(0) @db.Decimal(12, 2)
+  isActive       Boolean               @default(true)
+  ledgerEntries  CustomerLedgerEntry[]
+  bills          Bill[]
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([businessId, isActive])
+}
+
+model CustomerLedgerEntry {
+  id              String             @id @default(uuid()) @db.Uuid
+  businessId      String             @db.Uuid
+  business        Business           @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  customerId      String             @db.Uuid
+  customer        Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  billId          String?            @db.Uuid
+  bill            Bill?              @relation(fields: [billId], references: [id], onDelete: Restrict)
+  clientRequestId String?
+  entryType       CustomerLedgerType
+  amount          Decimal            @db.Decimal(12, 2)
+  paymentMethod   PaymentMethod?
+  note            String?
+  createdByUserId String             @db.Uuid
+  createdBy       User               @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  settlements     BillSettlement[]
+  createdAt       DateTime           @default(now())
+
+  @@unique([businessId, clientRequestId])
+  @@index([businessId, customerId, createdAt])
+}
+
+model Bill {
+  id              String                @id @default(uuid()) @db.Uuid
+  businessId      String                @db.Uuid
+  business        Business              @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  billNumber      String
+  clientRequestId String
+  customerId      String?               @db.Uuid
+  customer        Customer?             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  status          BillStatus            @default(COMPLETED)
+  subtotal        Decimal               @db.Decimal(12, 2)
+  discountType    DiscountType          @default(NONE)
+  discountAmount  Decimal               @default(0) @db.Decimal(12, 2)
+  taxableValue    Decimal               @db.Decimal(12, 2)
+  totalGst        Decimal               @db.Decimal(12, 2)
+  grandTotal      Decimal               @db.Decimal(12, 2)
+  amountPaid      Decimal               @default(0) @db.Decimal(12, 2)
+  amountDue       Decimal               @default(0) @db.Decimal(12, 2)
+  paymentStatus   BillPaymentStatus     @default(PAID)
+  cashTendered    Decimal?              @db.Decimal(12, 2)
+  changeReturned  Decimal?              @db.Decimal(12, 2)
+  note            String?
+  createdByUserId String                @db.Uuid
+  createdBy       User                  @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  items           BillItem[]
+  payments        BillPayment[]
+  ledgerEntries   CustomerLedgerEntry[]
+  settlements     BillSettlement[]
+  createdAt       DateTime              @default(now())
+
+  @@unique([businessId, billNumber])
+  @@unique([businessId, clientRequestId])
+  @@index([businessId, createdAt])
+  @@index([businessId, createdByUserId, createdAt])
+  @@index([businessId, paymentStatus])
+  @@index([businessId, customerId, paymentStatus])
+}
+
+model BillSettlement {
+  id            String              @id @default(uuid()) @db.Uuid
+  businessId    String              @db.Uuid
+  business      Business            @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  billId        String              @db.Uuid
+  bill          Bill                @relation(fields: [billId], references: [id], onDelete: Restrict)
+  ledgerEntryId String              @db.Uuid
+  ledgerEntry   CustomerLedgerEntry @relation(fields: [ledgerEntryId], references: [id], onDelete: Restrict)
+  amount        Decimal             @db.Decimal(12, 2)
+  createdAt     DateTime            @default(now())
+
+  @@index([billId])
+  @@index([ledgerEntryId])
+  @@index([businessId, createdAt])
+}
+
+model BillItem {
+  id                          String       @id @default(uuid()) @db.Uuid
+  billId                      String       @db.Uuid
+  bill                        Bill         @relation(fields: [billId], references: [id], onDelete: Restrict)
+  storeProductId              String       @db.Uuid
+  storeProduct                StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Restrict)
+  productNameSnapshot         String
+  brandSnapshot               String?
+  packLabelSnapshot           String?
+  baseUnitSnapshot            BaseUnit
+  hsnCodeSnapshot             String?
+  gstRatePctSnapshot          Decimal      @db.Decimal(5, 2)
+  priceIsTaxInclusiveSnapshot Boolean
+  unitPriceSnapshot           Decimal      @db.Decimal(12, 2)
+  unitCostSnapshot            Decimal?     @db.Decimal(12, 2)
+  qty                         Decimal      @db.Decimal(12, 3)
+  lineDiscountAmount          Decimal      @default(0) @db.Decimal(12, 2)
+  lineBaseAmount              Decimal      @db.Decimal(12, 2)
+  lineGstAmount               Decimal      @db.Decimal(12, 2)
+  lineTotal                   Decimal      @db.Decimal(12, 2)
+}
+
+model BillPayment {
+  id        String        @id @default(uuid()) @db.Uuid
+  billId    String        @db.Uuid
+  bill      Bill          @relation(fields: [billId], references: [id], onDelete: Restrict)
+  method    PaymentMethod
+  amount    Decimal       @db.Decimal(12, 2)
+  reference String?
+  createdAt DateTime      @default(now())
+}
+
+model Expense {
+  id              String          @id @default(uuid()) @db.Uuid
+  businessId      String          @db.Uuid
+  business        Business        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  clientRequestId String?
+  amount          Decimal         @db.Decimal(12, 2)
+  category        ExpenseCategory
+  paymentMethod   PaymentMethod   @default(CASH)
+  note            String?
+  incurredAt      DateTime        @default(now())
+  isVoided        Boolean         @default(false)
+  voidReason      String?
+  voidedByUserId  String?         @db.Uuid
+  voidedBy        User?           @relation("ExpenseVoidedBy", fields: [voidedByUserId], references: [id], onDelete: Restrict)
+  voidedAt        DateTime?
+  createdByUserId String          @db.Uuid
+  createdBy       User            @relation("ExpenseCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt       DateTime        @default(now())
+
+  @@unique([businessId, clientRequestId])
+  @@index([businessId, incurredAt])
+}
+
+model Supplier {
+  id             String                @id @default(uuid()) @db.Uuid
+  businessId     String                @db.Uuid
+  business       Business              @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  name           String
+  phone          String?
+  gstin          String?
+  address        String?
+  currentPayable Decimal               @default(0) @db.Decimal(12, 2)
+  isActive       Boolean               @default(true)
+  purchases      Purchase[]
+  ledgerEntries  SupplierLedgerEntry[]
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([businessId, isActive])
+}
+
+model Purchase {
+  id                String                @id @default(uuid()) @db.Uuid
+  businessId        String                @db.Uuid
+  business          Business              @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  purchaseNumber    String
+  clientRequestId   String
+  supplierId        String?               @db.Uuid
+  supplier          Supplier?             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  supplierInvoiceNo String?
+  purchaseDate      DateTime              @default(now())
+  status            BillStatus            @default(COMPLETED)
+  paymentStatus     BillPaymentStatus     @default(PAID)
+  subtotalExTax     Decimal               @db.Decimal(12, 2)
+  totalInputGst     Decimal               @db.Decimal(12, 2)
+  freightAmount     Decimal               @default(0) @db.Decimal(12, 2)
+  grandTotal        Decimal               @db.Decimal(12, 2)
+  amountPaid        Decimal               @db.Decimal(12, 2)
+  amountDue         Decimal               @db.Decimal(12, 2)
+  note              String?
+  createdByUserId   String                @db.Uuid
+  createdBy         User                  @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  items             PurchaseItem[]
+  payments          PurchasePayment[]
+  ledgerEntries     SupplierLedgerEntry[]
+  settlements       PurchaseSettlement[]
+  stockMovements    StockMovement[]
+  createdAt         DateTime              @default(now())
+
+  @@unique([businessId, purchaseNumber])
+  @@unique([businessId, clientRequestId])
+  @@index([businessId, purchaseDate])
+  @@index([businessId, supplierId, paymentStatus])
+}
+
+model PurchaseItem {
+  id                  String       @id @default(uuid()) @db.Uuid
+  purchaseId          String       @db.Uuid
+  purchase            Purchase     @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  storeProductId      String       @db.Uuid
+  storeProduct        StoreProduct @relation(fields: [storeProductId], references: [id], onDelete: Restrict)
+  productNameSnapshot String
+  qty                 Decimal      @db.Decimal(12, 3)
+  unitCostEntered     Decimal      @db.Decimal(12, 4)
+  costIsTaxInclusive  Boolean
+  gstRatePct          Decimal      @db.Decimal(5, 2)
+  taxableLineAmount   Decimal      @db.Decimal(12, 2)
+  gstLineAmount       Decimal      @db.Decimal(12, 2)
+  allocatedFreight    Decimal      @default(0) @db.Decimal(12, 2)
+  landedUnitCost      Decimal      @db.Decimal(14, 4)
+  lineTotal           Decimal      @db.Decimal(12, 2)
+  expiryDate          DateTime?
+}
+
+model PurchasePayment {
+  id         String                @id @default(uuid()) @db.Uuid
+  purchaseId String                @db.Uuid
+  purchase   Purchase              @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  method     PurchasePaymentMethod
+  amount     Decimal               @db.Decimal(12, 2)
+  reference  String?
+  createdAt  DateTime              @default(now())
+}
+
+model SupplierLedgerEntry {
+  id              String               @id @default(uuid()) @db.Uuid
+  businessId      String               @db.Uuid
+  business        Business             @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  supplierId      String               @db.Uuid
+  supplier        Supplier             @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseId      String?              @db.Uuid
+  purchase        Purchase?            @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  clientRequestId String?
+  entryType       SupplierLedgerType
+  amount          Decimal              @db.Decimal(12, 2)
+  paymentMethod   PaymentMethod?
+  note            String?
+  createdByUserId String               @db.Uuid
+  createdBy       User                 @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  settlements     PurchaseSettlement[]
+  createdAt       DateTime             @default(now())
+
+  @@unique([businessId, clientRequestId])
+  @@index([businessId, supplierId, createdAt])
+}
+
+model PurchaseSettlement {
+  id                    String              @id @default(uuid()) @db.Uuid
+  businessId            String              @db.Uuid
+  business              Business            @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  purchaseId            String              @db.Uuid
+  purchase              Purchase            @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  supplierLedgerEntryId String              @db.Uuid
+  supplierLedgerEntry   SupplierLedgerEntry @relation(fields: [supplierLedgerEntryId], references: [id], onDelete: Restrict)
+  amount                Decimal             @db.Decimal(12, 2)
+  createdAt             DateTime            @default(now())
+
+  @@index([purchaseId])
+  @@index([supplierLedgerEntryId])
+  @@index([businessId, createdAt])
+}
+
+model LedgerAccount {
+  id           String        @id @default(uuid()) @db.Uuid
+  businessId   String        @db.Uuid
+  business     Business      @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  code         String
+  name         String
+  type         AccountType
+  isSystem     Boolean       @default(true)
+  journalLines JournalLine[]
+  createdAt    DateTime      @default(now())
+
+  @@unique([businessId, code])
+}
+
+model JournalEntry {
+  id              String            @id @default(uuid()) @db.Uuid
+  businessId      String            @db.Uuid
+  business        Business          @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  entryDate       DateTime
+  sourceType      JournalSourceType
+  sourceId        String?
+  description     String
+  reversalOfId    String?           @db.Uuid
+  createdByUserId String            @db.Uuid
+  createdBy       User              @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
+  lines           JournalLine[]
+  createdAt       DateTime          @default(now())
+
+  @@index([businessId, entryDate])
+  @@index([businessId, sourceType, sourceId])
+}
+
+model JournalLine {
+  id             String        @id @default(uuid()) @db.Uuid
+  journalEntryId String        @db.Uuid
+  journalEntry   JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Restrict)
+  accountId      String        @db.Uuid
+  account        LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  debit          Decimal       @default(0) @db.Decimal(14, 2)
+  credit         Decimal       @default(0) @db.Decimal(14, 2)
+  memo           String?
+
+  @@index([accountId])
+  @@index([journalEntryId])
 }

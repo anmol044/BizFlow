@@ -22,7 +22,12 @@ it("checks active membership before reading a profile", async () => {
   await api.get(path + "/" + businessId).expect(404);
   expect(findFirst).toHaveBeenCalledWith(
     expect.objectContaining({
-      where: { businessId, userId, business: { archivedAt: null } },
+      where: {
+        businessId,
+        userId,
+        isActive: true,
+        business: { archivedAt: null },
+      },
     }),
   );
 });
@@ -30,7 +35,9 @@ it("limits lists by membership", async () => {
   await api.get(path + "?page=2&limit=5").expect(200);
   expect(findMany).toHaveBeenCalledWith(
     expect.objectContaining({
-      where: expect.objectContaining({ members: { some: { userId } } }),
+      where: expect.objectContaining({
+        members: { some: { userId, isActive: true } },
+      }),
       take: 5,
       skip: 5,
     }),
@@ -74,4 +81,73 @@ it("reports unavailable databases without exposing connection errors", async () 
   await probe
     .get("/api/v1/ready")
     .expect(200, { success: true, data: { status: "ready" } });
+});
+
+it("enforces role and input rules on staff endpoints", async () => {
+  const businessId = crypto.randomUUID();
+  const targetId = crypto.randomUUID();
+  const makeClient = (role: "OWNER" | "MANAGER" | "EMPLOYEE") =>
+    request(
+      createApp(
+        {
+          businessMember: {
+            findFirst: vi.fn().mockResolvedValue({
+              businessId,
+              userId,
+              role,
+              isActive: true,
+              business: { id: businessId, name: "Shop" },
+            }),
+          },
+        } as unknown as PrismaClient,
+        "http://localhost:5173",
+        (_req, res, next) => {
+          res.locals.userId = userId;
+          next();
+        },
+      ),
+    );
+  const strongPassword = "StrongPassword123!";
+  await makeClient("OWNER")
+    .post(`${path}/${businessId}/staff`)
+    .send({
+      name: "Boss",
+      username: "second_boss",
+      password: strongPassword,
+      role: "OWNER",
+    })
+    .expect(403);
+  await makeClient("MANAGER")
+    .post(`${path}/${businessId}/staff`)
+    .send({
+      name: "Mgr",
+      username: "new_mgr",
+      password: strongPassword,
+      role: "MANAGER",
+    })
+    .expect(403);
+  await makeClient("EMPLOYEE")
+    .post(`${path}/${businessId}/staff`)
+    .send({ name: "Cashier", username: "cashier1", password: strongPassword })
+    .expect(403);
+  await makeClient("OWNER")
+    .post(`${path}/${businessId}/staff`)
+    .send({
+      name: "Bad",
+      username: "bad@name",
+      password: strongPassword,
+    })
+    .expect(400);
+  await makeClient("OWNER")
+    .post(`${path}/${businessId}/staff`)
+    .send({ name: "Short", username: "short_pw", password: "short" })
+    .expect(400);
+  await makeClient("OWNER")
+    .patch(`${path}/${businessId}/staff/${targetId}`)
+    .send({})
+    .expect(400);
+  await makeClient("EMPLOYEE")
+    .patch(`${path}/${businessId}/staff/${targetId}`)
+    .send({ isActive: false })
+    .expect(403);
 });

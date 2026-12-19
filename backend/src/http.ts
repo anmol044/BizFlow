@@ -6,8 +6,15 @@ export const log = pino();
 export function send(res: Response, data: unknown, status = 200) {
   res.status(status).json({ success: true, data });
 }
-export function fail(res: Response, status: number, code: string) {
-  res.status(status).json({ success: false, error: { code } });
+export function fail(
+  res: Response,
+  status: number,
+  code: string,
+  message?: string,
+) {
+  res
+    .status(status)
+    .json({ success: false, error: message ? { code, message } : { code } });
 }
 export const errors: ErrorRequestHandler = (err, _req, res, _next) => {
   void _next;
