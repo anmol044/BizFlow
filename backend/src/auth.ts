@@ -47,9 +47,8 @@ export function authentication(
     path: "/api/v1",
   };
   const refreshCookie = { ...cookie, path: "/api/v1/auth" };
-  const identify: RequestHandler = async (req, res, next) => {
-    const jwt = req.cookies.access;
-    if (typeof jwt !== "string") return invalid(res);
+  async function accessIdentity(jwt: unknown) {
+    if (typeof jwt !== "string") return null;
     const verified = await jwtVerify(jwt, key, {
       algorithms: ["HS256"],
       issuer: "bizflow",
@@ -60,11 +59,15 @@ export function authentication(
       typeof verified.payload.sid !== "string" ||
       !verified.payload.sub
     )
-      return invalid(res);
+      return null;
+    return { id: verified.payload.sid, userId: verified.payload.sub };
+  }
+  const identify: RequestHandler = async (req, res, next) => {
+    const identity = await accessIdentity(req.cookies.access);
+    if (!identity) return invalid(res);
     const session = await db.refreshSession.findFirst({
       where: {
-        id: verified.payload.sid,
-        userId: verified.payload.sub,
+        ...identity,
         revokedAt: null,
         expiresAt: { gt: new Date() },
       },
@@ -205,15 +208,21 @@ export function authentication(
   });
   router.post("/logout", async (req, res) => {
     const old = req.cookies.refresh;
-    if (typeof old === "string")
+    const identity = await accessIdentity(req.cookies.access);
+    const sessions = [
+      ...(identity ? [identity] : []),
+      ...(typeof old === "string" ? [{ digest: digest(old) }] : []),
+    ];
+    if (sessions.length)
       await db.$transaction(async (tx) => {
-        const [s] = await tx.refreshSession.updateManyAndReturn({
-          where: { digest: digest(old), revokedAt: null },
+        const revoked = await tx.refreshSession.updateManyAndReturn({
+          where: { OR: sessions, revokedAt: null },
           data: { revokedAt: new Date() },
+          select: { userId: true },
         });
-        if (s)
+        for (const session of revoked)
           await tx.auditLog.create({
-            data: { actorId: s.userId, action: "logout" },
+            data: { actorId: session.userId, action: "logout" },
           });
       });
     res.clearCookie("access", cookie).clearCookie("refresh", refreshCookie);

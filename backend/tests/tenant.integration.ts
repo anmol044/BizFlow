@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import {database} from "../src/database.js";
+
 import { it, expect } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
@@ -11,7 +12,7 @@ it("isolates two tenants and commits ownership and audit history together", asyn
     url.search
   )
     throw Error("Use an isolated local bizflow_test database");
-  const db = new PrismaClient({ datasourceUrl: url.href });
+  const db = database(url.href);
   try {
     const makeUser = () =>
       db.user.create({

@@ -1,4 +1,6 @@
-import { PrismaClient } from "@prisma/client";
+import type {PrismaClient} from "@prisma/client";
+import {database} from "../src/database.js";
+
 import "dotenv/config";
 import { pathToFileURL } from "node:url";
 import { LOOSE_PRESETS, PACKAGED_CATALOG } from "./data/universalCatalog.js";
@@ -111,7 +113,7 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const db = new PrismaClient();
+  const db = database(process.env.DATABASE_URL);
   try {
     await seedCatalog(db);
     const [totalProducts, looseProducts, totalVariants] = await Promise.all([

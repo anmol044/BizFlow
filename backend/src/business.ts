@@ -378,6 +378,17 @@ export function businesses(
       req.method === "PATCH" ? z.strictObject({ role }).parse(req.body) : null;
     const where = { businessId, userId, role: { not: "OWNER" as const } };
     const ok = await db.$transaction(async (tx) => {
+      if (!update) {
+        const member = await tx.businessMember.findFirst({
+          where,
+          select: { user: { select: { email: true } } },
+        });
+        if (!member) return false;
+        if(member.user.email)await tx.invitation.updateMany({
+          where: { businessId, email: member.user.email, acceptedAt: null },
+          data: { expiresAt: new Date(), digest: digest(token()) },
+        });
+      }
       const result = update
         ? await tx.businessMember.updateMany({ where, data: update })
         : await tx.businessMember.deleteMany({ where });

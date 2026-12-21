@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import {database} from "../src/database.js";
+
 import { it, expect } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
@@ -12,7 +13,7 @@ it("supports username login, owner/manager staff management, revocation and isol
     url.search
   )
     throw Error("Use isolated database");
-  const db = new PrismaClient({ datasourceUrl: url.href });
+  const db = database(url.href);
   const origin = "http://localhost:5173";
   const sent: string[] = [];
   const api = request(

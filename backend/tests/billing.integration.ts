@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import {database} from "../src/database.js";
+
 import { it, expect } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
@@ -12,7 +13,7 @@ it("handles Rule 35 GST, split payments, Udhaar ledger, atomic oversell, idempot
     url.search
   )
     throw Error("Use isolated database");
-  const db = new PrismaClient({ datasourceUrl: url.href });
+  const db = database(url.href);
   const origin = "http://localhost:5173";
   const api = request(createApp(db, origin, { secret: token() }));
   const auth = "/api/v1/auth/";

@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: bizflow-pilot
+    runtime: docker
+    plan: free
+    branch: codex/free-pilot
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

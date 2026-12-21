@@ -1,4 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { database } from "../src/database.js";
+
 import { it, expect } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
@@ -11,7 +12,7 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
     url.search
   )
     throw Error("Use isolated database");
-  const db = new PrismaClient({ datasourceUrl: url.href });
+  const db = database(url.href);
   const origin = "http://localhost:5173",
     mail = new Map<string, string>();
   const api = request(
@@ -74,6 +75,10 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
       .get(path + "/members")
       .set("Cookie", b.cookie)
       .expect(403);
+    await post(path + "/invitations", rotated)
+      .send({ email: b.email, role: "EMPLOYEE" })
+      .expect(202);
+    const pending = mail.get(b.email + "accept-invitation");
     const member = path + "/members/" + b.id;
     await api
       .patch(member)
@@ -96,6 +101,9 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
       .set("Cookie", rotated)
       .expect(200);
     await api.get(path).set("Cookie", b.cookie).expect(404);
+    await post(auth + "accept-invitation", b.cookie)
+      .send({ token: pending })
+      .expect(400);
     await post(auth + "forgot-password")
       .send({ email: a.email })
       .expect(202);
@@ -114,7 +122,10 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
     await post(auth + "login")
       .send({ email: a.email, password: reset.password })
       .expect(200);
-    await post(auth + "logout", b.cookie).expect(200);
+    await post(
+      auth + "logout",
+      b.cookie.split("; ").find((c) => c.startsWith("access="))!,
+    ).expect(200);
     await api
       .get(auth + "me")
       .set("Cookie", b.cookie)

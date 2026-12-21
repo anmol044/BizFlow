@@ -1,5 +1,6 @@
+import {database} from "../src/database.js";
 import "dotenv/config";
-import { Prisma, PrismaClient } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import {
   ensureDefaultAccounts,
   mapExpenseCategoryToAccountCode,
@@ -9,7 +10,7 @@ import {
   type JournalLineInput,
 } from "../src/accounting.js";
 
-const db = new PrismaClient();
+const db = database(process.env.DATABASE_URL);
 const ZERO = new Prisma.Decimal(0);
 const HALF_UP = Prisma.Decimal.ROUND_HALF_UP;
 
