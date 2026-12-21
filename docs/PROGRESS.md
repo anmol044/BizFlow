@@ -107,3 +107,6 @@ Frontend lint, types, 32 tests and build passed. Backend lint, types, 7 tests an
 
 ### Hosted pilot status
 Neon Free provisioned in Singapore. A read-only query confirmed PostgreSQL 17.12 and zero public tables. Render returned HTTP 402 for the free Docker service and the workspace still lists zero services. No payment method added. Resolve workspace verification before retrying. Keep automatic deploys off and use codex/free-pilot. Verify migration history, HTTPS readiness and demo workflows before collecting pilot feedback.
+
+### Card-free hosting
+Render dashboard also required card verification for the zero-dollar instance. No card submitted. Prepared railway.json for the existing Dockerfile with database readiness checks. Railway connection, free workspace eligibility, Neon access, public HTTPS checks, demo logins and pilot feedback remain pending.
