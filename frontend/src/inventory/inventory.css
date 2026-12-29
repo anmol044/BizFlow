@@ -1,0 +1,168 @@
+.inventory {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.inventory .access {
+  max-width: 420px;
+  width: 100%;
+  margin: 5vh auto;
+  padding: 28px;
+}
+.inventory h1 {
+  font-size: 26px;
+}
+.inventory h2 {
+  margin-bottom: 8px;
+}
+.inventory form,
+.inventory label {
+  display: grid;
+  gap: 7px;
+}
+.inventory form {
+  gap: 15px;
+  margin-top: 18px;
+}
+.inventory label {
+  font-weight: 650;
+  font-size: 13px;
+}
+.inventory input,
+.inventory select {
+  background: white;
+  border: 1px solid #d3dccc;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+.inventory button {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  background: #eef2e7;
+}
+.inventory button.primary {
+  background: var(--lime);
+  color: #20271c;
+}
+.inventory button:hover {
+  box-shadow: inset 0 0 0 1px #647651;
+}
+.inventory [role="alert"] {
+  color: #95322c;
+  background: #fff1ef;
+  border-radius: 10px;
+  padding: 10px;
+}
+.inventory .row {
+  flex-wrap: wrap;
+}
+.inventory .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+}
+.inventory table {
+  text-align: left;
+  font-size: 13px;
+}
+.inventory td {
+  padding-block: 14px;
+}
+.inventory .row select {
+  max-width: 100%;
+}
+.inventory > div {
+  min-width: 0;
+}
+.inventory section {
+  margin-bottom: 14px;
+}
+.inventory dialog {
+  margin: auto;
+  background: white;
+  padding: 22px;
+  border-radius: 18px;
+  width: min(560px, 94vw);
+  max-height: 90dvh;
+  height: auto;
+  overflow: auto;
+}
+.inventory button[aria-pressed="true"] {
+  background: #283323;
+  color: white;
+}
+.inventory button[aria-pressed="false"] {
+  background: #f2f2fa;
+}
+.inventory td button {
+  font-size: 12px;
+  padding: 6px;
+}
+.inventory th {
+  padding: 10px;
+}
+.inventory form.fields {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+}
+@media (max-width: 600px) {
+  .inventory form.fields {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 641px) {
+  .inventory .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.inventory .starter {
+  background: #f6f7ef;
+  border-radius: 14px;
+  padding: 14px;
+}
+.inventory .starter summary {
+  padding-block: 4px;
+}
+.inventory .starter p,
+.inventory .starter small {
+  color: var(--muted);
+}
+.inventory .starter button {
+  background: white;
+  border: 1px solid #d3dccc;
+}
+.inventory .starter button:hover {
+  background: var(--lime);
+}
+.inventory dialog .fields > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inventory dialog select {
+  width: 100%;
+}
+
+.inventory-scroll:focus-visible {
+  outline: 2px solid #44662d;
+  outline-offset: 2px;
+}
+.inventory-scroll .scroll-note {
+  display: none;
+}
+@media (max-width: 640px) {
+  .inventory-scroll .scroll-note {
+    display: block;
+    position: sticky;
+    left: 0;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 8px;
+    color: #526047;
+    font-size: 12px;
+  }
+}

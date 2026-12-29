@@ -15,6 +15,8 @@ export const errors: ErrorRequestHandler = (err, _req, res, _next) => {
     return fail(res, 400, "INVALID_INPUT");
   if (err.status === 413) return fail(res, 413, "BODY_TOO_LARGE");
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === "P2003") return fail(res, 409, "INVALID_REFERENCE");
+    if (err.code === "P2020") return fail(res, 400, "VALUE_TOO_LARGE");
     if (err.code === "P2002") return fail(res, 409, "CONFLICT");
     if (err.code === "P2025") return fail(res, 404, "NOT_FOUND");
   }

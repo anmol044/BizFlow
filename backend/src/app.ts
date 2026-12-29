@@ -22,9 +22,21 @@ export function createApp(
       limit: 120,
       handler: (_req, res) => fail(res, 429, "RATE_LIMITED"),
     }),
-    express.json({ limit: "16kb" }),
+
     cookieParser(),
   );
+  app.post(
+    "/api/v1/businesses/:id/inventory/import",
+    express.json({ limit: "128kb" }),
+  );
+  app.post(
+    [
+      "/api/v1/businesses/:id/operations/expenses",
+      "/api/v1/businesses/:id/operations/expense-requests",
+    ],
+    express.json({ limit: "1400kb" }),
+  );
+  app.use(express.json({ limit: "16kb" }));
   app.get("/api/v1/openapi.json", (_req, res) => res.json(spec));
   app.get("/api/v1/health", (_req, res) => send(res, { status: "ok" }));
   app.get("/api/v1/ready", async (_req, res) => {

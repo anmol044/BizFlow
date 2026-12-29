@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { database } from "../src/database.js";
 import { it, expect } from "vitest";
 import request from "supertest";
 import { createApp } from "../src/app.js";
@@ -11,7 +11,7 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
     url.search
   )
     throw Error("Use isolated database");
-  const db = new PrismaClient({ datasourceUrl: url.href });
+  const db = database(url.href);
   const origin = "http://localhost:5173",
     mail = new Map<string, string>();
   const api = request(
@@ -50,9 +50,25 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
       expect(login.get("Set-Cookie")![0]).toContain("HttpOnly");
       return { id: reg.body.data.id, email, cookie: cookies(login) };
     };
+    await api
+      .post(shops)
+      .set("Origin", origin)
+      .set("Content-Type", "application/json")
+      .send("{")
+      .expect(400);
+    await api
+      .post(shops)
+      .set("Origin", origin)
+      .send({ name: "a".repeat(17000) })
+      .expect(413);
     const a = await account(),
       b = await account();
-    const rotated = cookies(await post(auth + "refresh", a.cookie).expect(200));
+    const rotations = await Promise.all([
+      post(auth + "refresh", a.cookie),
+      post(auth + "refresh", a.cookie),
+    ]);
+    expect(rotations.map((r) => r.status).sort()).toEqual([200, 401]);
+    const rotated = cookies(rotations.find((r) => r.status === 200)!);
     await post(auth + "refresh", a.cookie).expect(401);
     const shop = await post(shops, rotated).send({ name: "Store" }).expect(201);
     const path = shops + "/" + shop.body.data.id;
@@ -74,6 +90,8 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
       .get(path + "/members")
       .set("Cookie", b.cookie)
       .expect(403);
+    const report = () => api.get(path + "/analytics").set("Cookie", b.cookie);
+    await report().expect(403);
     const member = path + "/members/" + b.id;
     await api
       .patch(member)
@@ -85,6 +103,12 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
       .get(path + "/members")
       .set("Cookie", b.cookie)
       .expect(200);
+    await report().expect("Cache-Control", "no-store").expect(200);
+    await post(path + "/invitations", rotated)
+      .send({ email: b.email, role: "MANAGER" })
+      .expect(202);
+    const pending = mail.get(b.email + "accept-invitation");
+    expect(pending).not.toBe(invite.token);
     await api
       .delete(member)
       .set("Origin", origin)
@@ -96,6 +120,11 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
       .set("Cookie", rotated)
       .expect(200);
     await api.get(path).set("Cookie", b.cookie).expect(404);
+    await report().expect(404);
+    await post(auth + "accept-invitation", b.cookie)
+      .send({ token: pending })
+      .expect(400);
+    await report().expect(404);
     await post(auth + "forgot-password")
       .send({ email: a.email })
       .expect(202);
@@ -113,6 +142,62 @@ it("enforces session rotation, roles, tenant isolation and one-use links", async
     await post(auth + "refresh", rotated).expect(401);
     await post(auth + "login")
       .send({ email: a.email, password: reset.password })
+      .expect(200);
+    const https = "https://store.example.com";
+    const secure = request(
+      createApp(db, https, { secret: token(), deliver: async () => {} }),
+    );
+    const login = await secure
+      .post(auth + "login")
+      .set("Origin", https)
+      .send({ email: a.email, password: reset.password })
+      .expect(200);
+    const issued = login.get("Set-Cookie")!;
+    expect(issued).toHaveLength(2);
+    for (const cookie of issued) {
+      expect(cookie).toContain("Secure");
+      expect(cookie).toContain("HttpOnly");
+      expect(cookie).toContain("SameSite=Strict");
+    }
+    await secure
+      .post(auth + "logout")
+      .set("Cookie", cookies(login))
+      .set("Origin", origin)
+      .expect(403);
+    await secure
+      .get(auth + "me")
+      .set("Cookie", cookies(login))
+      .expect("Cache-Control", "no-store")
+      .expect(200);
+    const securePost = (action: string, cookie: string) =>
+      secure
+        .post(auth + action)
+        .set("Origin", https)
+        .set("Cookie", cookie);
+    const accessOnly = cookies(login)
+      .split("; ")
+      .find((c) => c.startsWith("access="))!;
+    await securePost("logout", accessOnly).expect(200);
+    await secure
+      .get(auth + "me")
+      .set("Cookie", cookies(login))
+      .expect(401);
+    await securePost("refresh", cookies(login)).expect(401);
+    const original = cookies(
+      await securePost("login", "")
+        .send({ email: a.email, password: reset.password })
+        .expect(200),
+    );
+    const newer = cookies(await securePost("refresh", original).expect(200));
+    await securePost("logout", original).expect(200);
+    await securePost("refresh", newer).expect(401);
+    await secure
+      .get(auth + "me")
+      .set("Cookie", newer)
+      .expect(401);
+    await api
+      .get(auth + "me")
+      .set("Cookie", b.cookie)
       .expect(200);
     await post(auth + "logout", b.cookie).expect(200);
     await api

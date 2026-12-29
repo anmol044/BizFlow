@@ -1,0 +1,84 @@
+.account-sheet,
+.accounts {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.account-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.account-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.account-scroll th,
+.account-scroll td {
+  padding: 10px;
+  min-width: 100px;
+  border-bottom: 1px solid #e0e6d9;
+}
+.account-scroll th {
+  background: #f3f7eb;
+}
+.account-scroll .numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.account-scroll caption {
+  text-align: left;
+  padding-block: 12px;
+  font-size: 13px;
+}
+.accounts .row,
+.account-sheet .row {
+  gap: 10px;
+}
+.accounts label,
+.accounts input,
+.accounts select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.accounts .book-card {
+  padding: 14px;
+  background: #eef2e7;
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+}
+.accounts .book-card:first-child {
+  background: #edeafc;
+}
+.accounts .book-card b {
+  font-size: 1.2rem;
+}
+.accounts .fields {
+  margin-block: 14px;
+}
+.accounts summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: 10px;
+}
+.accounts .book-warning {
+  background: #fff5dd;
+  border-radius: 12px;
+  margin-block: 10px;
+  padding: 4px 14px;
+  max-height: 190px;
+  overflow: auto;
+}
+.accounts p {
+  margin-block: 10px;
+  font-size: 14px;
+}
+.accounts input[type="checkbox"] {
+  justify-self: start;
+}
+.account-sheet .row,
+.accounts.row,
+.accounts .row {
+  flex-wrap: wrap;
+}

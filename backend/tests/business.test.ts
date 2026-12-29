@@ -75,3 +75,22 @@ it("reports unavailable databases without exposing connection errors", async () 
     .get("/api/v1/ready")
     .expect(200, { success: true, data: { status: "ready" } });
 });
+
+it("applies the request limit and sends a retry interval", async () => {
+  const local = request(
+    createApp(db, "http://localhost:5173", (_req, _res, next) => next()),
+  );
+  for (let i = 0; i < 120; i++) await local.get("/api/v1/health").expect(200);
+  const limited = await local.get("/api/v1/health").expect(429);
+  expect(limited.body.error.code).toBe("RATE_LIMITED");
+  expect(Number(limited.headers["retry-after"])).toBeGreaterThan(0);
+}, 15000);
+it("limits authentication traffic independently from the general API", async () => {
+  const origin = "http://localhost:5173";
+  const local = request(createApp(db, origin, { secret: crypto.randomUUID() }));
+  const refresh = () =>
+    local.post("/api/v1/auth/refresh").set("Origin", origin);
+  for (let i = 0; i < 20; i++) await refresh().expect(401);
+  await refresh().expect(429);
+  await local.get("/api/v1/health").expect(200);
+});

@@ -1,0 +1,94 @@
+.operations .lookup {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.operations .invoice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 1fr 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.operations small {
+  display: block;
+  margin-bottom: 4px;
+}
+@media (max-width: 740px) {
+  .operations .invoice-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .operations .invoice-row > div:first-child {
+    grid-column: 1/-1;
+  }
+  .operations .invoice-row button {
+    grid-column: 1/-1;
+  }
+}
+.operations .record {
+  padding: 15px 0;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.operations .record summary {
+  width: auto;
+  display: inline-block;
+  height: auto;
+  border-radius: 10px;
+  background: #edf3e3;
+  padding: 10px;
+  margin-top: 10px;
+}
+.operations .fields label {
+  min-width: 0;
+}
+.operations form {
+  margin-bottom: 16px;
+}
+.operations .record small {
+  margin-top: 5px;
+}
+
+.expense-book {
+  overflow-wrap: anywhere;
+}
+.expense-book .row {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.expense-book .row > *,
+.expense-book label,
+.expense-book form,
+.expense-book input,
+.expense-book select {
+  min-width: 0;
+  max-width: 100%;
+}
+.expense-book summary {
+  font-weight: 700;
+  cursor: pointer;
+  padding-block: 10px;
+}
+.expense-book .expense-photo {
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+}
+.expense-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.expense-totals > div {
+  background: #f3f7eb;
+  padding: 14px;
+  border-radius: 14px;
+}
+.expense-totals > div:first-child {
+  background: #eeeafa;
+}
+.expense-totals b {
+  font-size: 1.25rem;
+}

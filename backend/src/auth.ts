@@ -11,7 +11,12 @@ export type Security = {
   deliver?: (to: string, kind: string, token: string) => Promise<void>;
 };
 export const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
-const password = z
+export const username = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9_.-]{2,31}$/);
+export const password = z
   .string()
   .min(12)
   .refine((p) => Buffer.byteLength(p) <= 72);
@@ -35,9 +40,8 @@ export function authentication(
     path: "/api/v1",
   };
   const refreshCookie = { ...cookie, path: "/api/v1/auth" };
-  const identify: RequestHandler = async (req, res, next) => {
-    const jwt = req.cookies.access;
-    if (typeof jwt !== "string") return invalid(res);
+  async function accessIdentity(jwt: unknown) {
+    if (typeof jwt !== "string") return null;
     const verified = await jwtVerify(jwt, key, {
       algorithms: ["HS256"],
       issuer: "bizflow",
@@ -48,17 +52,29 @@ export function authentication(
       typeof verified.payload.sid !== "string" ||
       !verified.payload.sub
     )
-      return invalid(res);
+      return null;
+    return { id: verified.payload.sid, userId: verified.payload.sub };
+  }
+  const identify: RequestHandler = async (req, res, next) => {
+    const identity = await accessIdentity(req.cookies.access);
+    if (!identity) return invalid(res);
     const session = await db.refreshSession.findFirst({
       where: {
-        id: verified.payload.sid,
-        userId: verified.payload.sub,
+        ...identity,
+        user: { disabledAt: null },
         revokedAt: null,
         expiresAt: { gt: new Date() },
       },
       include: {
         user: {
-          select: { id: true, name: true, email: true, platformAdmin: true },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            username: true,
+            managedById: true,
+            platformAdmin: true,
+          },
         },
       },
     });
@@ -110,17 +126,29 @@ export function authentication(
   });
   const dummy = bcrypt.hash(token(), 12);
   router.post("/login", async (req, res) => {
-    const input = credentials.parse(req.body);
-    const user = await db.user.findUnique({ where: { email: input.email } });
+    const input = z
+      .union([credentials, z.strictObject({ username, password })])
+      .parse(req.body);
+    const user = await db.user.findUnique({
+      where:
+        "username" in input
+          ? { username: input.username }
+          : { email: input.email },
+    });
     const ok = await bcrypt.compare(
       input.password,
       user?.passwordHash ?? (await dummy),
     );
-    if (!ok || !user) return fail(res, 401, "INVALID_CREDENTIALS");
+    if (!ok || !user || user.disabledAt)
+      return fail(res, 401, "INVALID_CREDENTIALS");
     const raw = token();
     const session = await db.$transaction(async (tx) => {
       const current = await tx.user.update({
-        where: { id: user.id, passwordHash: user.passwordHash },
+        where: {
+          id: user.id,
+          disabledAt: null,
+          passwordHash: user.passwordHash,
+        },
         data: { audits: { create: { action: "login" } } },
       });
       return tx.refreshSession.create({
@@ -140,6 +168,7 @@ export function authentication(
     const [session] = await db.refreshSession.updateManyAndReturn({
       where: {
         digest: digest(old),
+        user: { disabledAt: null },
         revokedAt: null,
         expiresAt: { gt: new Date() },
       },
@@ -150,15 +179,21 @@ export function authentication(
   });
   router.post("/logout", async (req, res) => {
     const old = req.cookies.refresh;
-    if (typeof old === "string")
+    const identity = await accessIdentity(req.cookies.access);
+    const sessions = [
+      ...(identity ? [identity] : []),
+      ...(typeof old === "string" ? [{ digest: digest(old) }] : []),
+    ];
+    if (sessions.length)
       await db.$transaction(async (tx) => {
-        const [s] = await tx.refreshSession.updateManyAndReturn({
-          where: { digest: digest(old), revokedAt: null },
+        const revoked = await tx.refreshSession.updateManyAndReturn({
+          where: { OR: sessions, revokedAt: null },
           data: { revokedAt: new Date() },
+          select: { userId: true },
         });
-        if (s)
+        for (const session of revoked)
           await tx.auditLog.create({
-            data: { actorId: s.userId, action: "logout" },
+            data: { actorId: session.userId, action: "logout" },
           });
       });
     res.clearCookie("access", cookie).clearCookie("refresh", refreshCookie);
@@ -211,6 +246,7 @@ export function authentication(
     const input = z
       .strictObject({ token: z.string().length(64) })
       .parse(req.body);
+    if (res.locals.user.managedById) return fail(res, 403, "FORBIDDEN");
     const userId = res.locals.userId;
     const ok = await db.$transaction(async (tx) => {
       const [invite] = await tx.invitation.updateManyAndReturn({

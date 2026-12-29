@@ -1,0 +1,24 @@
+# Build and export release artifacts only. No runtime credentials or database access.
+FROM node:26-bookworm AS ui
+WORKDIR /ui
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
+COPY frontend/src ./src
+ARG VITE_API_URL=""
+RUN VITE_API_URL="$VITE_API_URL" npm run build
+
+FROM node:26-bookworm AS api
+WORKDIR /api
+COPY backend/package*.json ./
+RUN npm ci
+COPY backend/prisma ./prisma
+COPY backend/prisma.config.ts backend/tsconfig.json ./
+COPY backend/src ./src
+RUN npm run generate && npm run build
+
+FROM scratch AS artifacts
+COPY --from=ui /ui/dist /web
+COPY --from=api /api/dist /api/dist
+COPY --from=api /api/prisma /api/prisma
+COPY --from=api /api/prisma.config.ts /api/package.json /api/package-lock.json /api/

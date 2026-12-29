@@ -1,0 +1,251 @@
+.activity .dashboard,
+.activity .rail,
+.activity .stack {
+  align-items: start;
+  align-content: start;
+}
+.activity .inventory,
+.activity .sales,
+.activity article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.activity .stack,
+.activity .rail {
+  gap: 0;
+  grid-template-columns: 100%;
+}
+.activity .stats {
+  margin-bottom: 0;
+}
+.activity .sales form.catalog-search {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.activity article span {
+  font-size: 12px;
+  border-radius: 12px;
+  padding: 3px 9px;
+}
+.activity .gauge div {
+  font-size: 11px;
+}
+.activity .row span {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .activity .rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+}
+.financial,
+.financial section {
+  min-width: 0;
+}
+.financial .controls,
+.money-grid,
+.insight-summary .rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.financial .controls label {
+  font-size: 12px;
+}
+.financial .controls input,
+.financial .controls select {
+  height: 40px;
+}
+.money-grid {
+  margin: 16px 0;
+}
+.money-grid > div {
+  flex: 1 1 26%;
+  min-width: min(190px, 100%);
+  background: #f4f6ef;
+  padding: 14px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.money-grid strong {
+  display: block;
+  font-size: clamp(16px, 1.6vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+.financial .health-track {
+  height: 10px;
+  border-radius: 10px;
+  background: #eee;
+  margin: 12px 0;
+  overflow: hidden;
+}
+.health-track > div {
+  height: 100%;
+  background: var(--lime);
+}
+.financial p {
+  margin: 8px 0;
+}
+.financial table {
+  margin-top: 12px;
+}
+.insight-summary .rail section {
+  flex: 1 1 280px;
+}
+@media (max-width: 520px) {
+  .money-grid > div {
+    flex: 1 1 100%;
+  }
+}
+.home .home-tools {
+  margin-bottom: 16px;
+}
+.home .greeting {
+  min-width: 0;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.home .greeting strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+}
+.inventory .home-tools form {
+  margin: 0;
+  display: flex;
+  gap: 0;
+  align-items: center;
+  background: white;
+  border-radius: 32px;
+  padding: 0 6px;
+  width: min(340px, 42%);
+}
+.inventory .home-tools input,
+.inventory .home-tools button {
+  background: white;
+  border: 0;
+  border-radius: 32px;
+}
+.home .rail,
+.home .stack {
+  min-width: 0;
+}
+.home .rail section,
+.home .stack > section {
+  margin-bottom: 0;
+}
+.home .stats strong,
+.home .stats h3 {
+  overflow-wrap: anywhere;
+}
+.home .stats h3 {
+  text-transform: uppercase;
+}
+.home .dashboard {
+  grid-template-columns: minmax(0, 2fr) minmax(255px, 1fr);
+}
+.home .stack,
+.home .rail {
+  gap: 14px;
+}
+.home .bubbles li:only-child {
+  width: 66%;
+  left: 17%;
+  top: 8%;
+  background: var(--purple);
+}
+.home .bubbles li:nth-child(2):last-child {
+  right: auto;
+  background: var(--lime);
+}
+.home .bubbles :is(strong, span) {
+  max-width: 84%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home .bubbles strong {
+  font-size: clamp(12px, 1.1vw, 16px);
+}
+.home .stock-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eef2e7;
+  margin: 14px 0;
+}
+.home .home-table {
+  overflow: auto;
+  max-height: 328px;
+  margin-top: 12px;
+}
+.home .home-table button {
+  background: transparent;
+  text-decoration: underline;
+  padding: 6px 0;
+}
+.home summary {
+  display: list-item;
+  width: fit-content;
+  height: auto;
+  margin-top: 10px;
+  color: #48543c;
+  font-size: 12px;
+}
+.home .rail a {
+  display: inline-block;
+  margin-top: 8px;
+}
+@media (max-width: 640px) {
+  .inventory .home-tools form {
+    order: 4;
+    width: 100%;
+  }
+  .home .greeting {
+    flex: 1;
+  }
+  .home .stats strong {
+    font-size: 18px;
+  }
+  .home .stats section {
+    grid-template-columns: 22px 1fr auto;
+  }
+  .home .stats strong {
+    max-width: 48vw;
+  }
+}
+.home .stats section {
+  margin-bottom: 0;
+}
+.home .home-table :is(td, th) {
+  font-size: 13px;
+}
+.home .home-table td:nth-child(2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 190px;
+}
+@media (min-width: 1151px) {
+  main:has(.home) > header {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .home .home-table[aria-label] :is(th, td):nth-child(4) {
+    display: none;
+  }
+  .home .home-table :is(th, td) {
+    font-size: 12px;
+    padding: 9px 4px;
+  }
+  .home .home-table[aria-label] td:nth-child(2) {
+    max-width: 82px;
+  }
+  .home .stats section {
+    margin: 0;
+  }
+  .home .stats h3 {
+    margin: 0;
+  }
+}

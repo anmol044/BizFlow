@@ -145,8 +145,7 @@ h1 small {
   display: block;
 }
 header form,
-.avatar,
-summary {
+.avatar {
   background: white;
   border-radius: 30px;
   padding: 0 16px;
@@ -159,8 +158,7 @@ input {
 header form {
   width: min(35%, 330px);
 }
-.avatar,
-summary {
+.avatar {
   display: grid;
   place-items: center;
   width: 42px;
@@ -421,3 +419,44 @@ footer {
   }
 }
 
+.home-brand {
+  font-weight: 800;
+  font-size: 20px;
+  margin-right: auto;
+}
+.quick-sale,
+.home .rail a {
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.shell > aside {
+  position: sticky;
+  top: 12px;
+  align-self: flex-start;
+  height: calc(100dvh - 56px);
+  overflow-y: auto;
+}
+.brand button,
+.mobile {
+  min-width: 32px;
+  min-height: 36px;
+}
+dialog {
+  margin: 0;
+  overflow: auto;
+}
+dialog aside {
+  max-width: 92vw;
+}
+@media (min-width: 1151px) {
+  .mobile {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .stats section {
+    grid-template-columns: 22px minmax(0, 1fr) minmax(0, auto);
+  }
+}

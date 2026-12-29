@@ -1,13 +1,8 @@
-﻿import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
+import { Link, NavLink, Routes, Route, useLocation } from "react-router-dom";
 import {
-  Link,
-  NavLink,
-  Routes,
-  Route,
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
-import {
+  Banknote,
+  BookOpen,
   TrendingUp,
   LayoutDashboard,
   Receipt,
@@ -23,20 +18,27 @@ import {
   PanelLeft,
   Menu,
   X,
-  Search,
-  Bell,
 } from "lucide-react";
-import { Stats, Overview } from "./Overview";
-import Transactions from "./Transactions";
-const Report = lazy(() => import("./Report"));
+
+import { Logout } from "./inventory/Workspace";
+const SettingsPage = lazy(() => import("./SettingsPage"));
+const Inventory = lazy(() => import("./inventory/Inventory"));
+const Sales = lazy(() => import("./sales/Sales"));
+const Operations = lazy(() => import("./operations/Operations"));
+const Customers = lazy(() => import("./operations/Customers"));
+const Galla = lazy(() => import("./analytics/Galla"));
+const Accounting = lazy(() => import("./analytics/Books"));
+const Activity = lazy(() => import("./analytics/Activity"));
 const links = [
-  ["", "Dashboard", LayoutDashboard],
+  ["dashboard", "Dashboard", LayoutDashboard],
   ["sales", "Sales & Billing", Receipt],
   ["inventory", "Inventory", Package],
   ["customers", "Customers", Users],
   ["suppliers", "Suppliers", Truck],
   ["purchases", "Purchases", ShoppingBag],
   ["expenses", "Expenses", Wallet],
+  ["galla", "Cash closing", Banknote],
+  ["accounting", "Accounting", BookOpen],
   ["analytics", "Analytics", ChartColumn],
   ["insights", "Smart Insights", Sparkles],
   ["settings", "Settings", Settings],
@@ -84,14 +86,13 @@ function Sidebar({ close }: { close?: () => void }) {
   );
 }
 export default function App() {
-  const drawer = useRef<HTMLDialogElement>(null),
-    [query, search] = useState(""),
-    navigate = useNavigate(),
-    location = useLocation();
+  const current = useLocation();
+  const drawer = useRef<HTMLDialogElement>(null);
   return (
     <div className="shell">
       <Sidebar />
       <dialog
+        aria-label="Navigation menu"
         ref={drawer}
         onClick={(e) => {
           if (e.target === drawer.current) drawer.current.close();
@@ -108,79 +109,94 @@ export default function App() {
           >
             <Menu />
           </button>
-          <h1>
-            <small>Welcome back,</small>Anmol 👋
-          </h1>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              document.getElementById("transactions")?.scrollIntoView();
-            }}
-          >
-            <Search size={17} />
-            <input
-              type="search"
-              aria-label="Search transactions"
-              placeholder="Search transactions…"
-              maxLength={100}
-              value={query}
-              onChange={(e) => {
-                search(e.target.value);
-                if (location.pathname !== "/") navigate("/");
-              }}
-            />
-          </form>
-          <details>
-            <summary aria-label="Notifications">
-              <Bell size={20} />
-            </summary>
-            <section>
-              12 products low on stock
-              <br />
-              <Link to="/inventory">View inventory ↗</Link>
-            </section>
-          </details>
-          <span className="avatar">AG</span>
+          <Link className="home-brand" to="/dashboard">
+            BizFlow
+          </Link>
+          {current.pathname !== "/sales" && (
+            <Link className="quick-sale" to="/sales">
+              New invoice
+            </Link>
+          )}{" "}
         </header>
         <Routes>
           <Route
-            path="/"
+            path="/galla"
             element={
-              <div className="dashboard">
-                <div className="stack">
-                  <Stats />
-                  <Suspense fallback={<section>Loading sales…</section>}>
-                    <Report />
-                  </Suspense>
-                  <Transactions query={query} />
-                </div>
-                <Overview />
-              </div>
+              <Suspense fallback={<section>Loading cash count...</section>}>
+                <Galla />
+              </Suspense>
             }
           />
-          {links.slice(1).map(([path, label]) => (
+          <Route
+            path="/accounting"
+            element={
+              <Suspense fallback={<section>Loading books…</section>}>
+                <Accounting />
+              </Suspense>
+            }
+          />
+          {(["dashboard", "analytics", "insights"] as const).map((page) => (
             <Route
-              key={path}
-              path={path}
+              key={page}
+              path={"/" + page}
               element={
-                <section>
-                  <h2>{label}</h2>
-                  <p>
-                    {path === "logout"
-                      ? "Demo mode. No account is signed in."
-                      : "Planned for a future phase."}
-                  </p>
-                  <Link to="/">← Back to dashboard</Link>
-                </section>
+                <Suspense fallback={<section>Loading business…</section>}>
+                  <Activity page={page} />
+                </Suspense>
               }
             />
-          ))}
+          ))}{" "}
+          <Route
+            path="/inventory"
+            element={
+              <Suspense fallback={<section>Loading inventory…</section>}>
+                <Inventory />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/sales"
+            element={
+              <Suspense fallback={<section>Loading billing…</section>}>
+                <Sales />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/customers"
+            element={
+              <Suspense fallback={<section>Loading customers…</section>}>
+                <Customers />
+              </Suspense>
+            }
+          />
+          {(["suppliers", "purchases", "expenses"] as const).map((page) => (
+            <Route
+              key={page}
+              path={"/" + page}
+              element={
+                <Suspense fallback={<section>Loading…</section>}>
+                  <Operations key={page} page={page} />
+                </Suspense>
+              }
+            />
+          ))}{" "}
+          <Route path="/logout" element={<Logout />} />
+          <Route
+            path="/settings"
+            element={
+              <Suspense fallback={<section>Loading settings…</section>}>
+                <SettingsPage />
+              </Suspense>
+            }
+          />{" "}
           <Route
             path="*"
-            element={<Link to="/">Page unavailable. Return to dashboard</Link>}
+            element={
+              <Link to="/dashboard">Page unavailable. Return to dashboard</Link>
+            }
           />
         </Routes>
-        <footer>Sample data · Weekly overview · INR</footer>
       </main>
     </div>
   );

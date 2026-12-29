@@ -5,22 +5,14 @@
     "version": "1.0.0",
     "description": "State-changing requests require Origin matching APP_ORIGIN. JSON responses contain success and data or error.code."
   },
-  "servers": [
-    {
-      "url": "/api/v1"
-    }
-  ],
+  "servers": [{ "url": "/api/v1" }],
   "paths": {
     "/health": {
       "get": {
         "summary": "Process health",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         }
       }
     },
@@ -28,58 +20,22 @@
       "get": {
         "summary": "List active businesses for current user",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
         "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "q",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "sort",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string" } }
         ],
-        "security": [
-          {
-            "access": []
-          }
-        ]
+        "security": [{ "access": [] }]
       },
       "post": {
         "summary": "Register a business with the current user as owner",
         "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "201": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
         "requestBody": {
           "required": true,
@@ -90,82 +46,48 @@
                 "required": ["name"],
                 "additionalProperties": false,
                 "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "address": {
-                    "type": "string"
-                  },
-                  "phone": {
-                    "type": "string"
-                  },
-                  "gstin": {
-                    "type": "string"
-                  }
+                  "name": { "type": "string" },
+                  "address": { "type": "string" },
+                  "phone": { "type": "string" },
+                  "gstin": { "type": "string" }
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "access": []
-          }
-        ]
+        "security": [{ "access": [] }]
       }
     },
     "/businesses/{id}": {
       "get": {
         "summary": "Read profile, settings and membership role",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
+            "schema": { "type": "string", "format": "uuid" }
           }
         ],
-        "security": [
-          {
-            "access": []
-          }
-        ]
+        "security": [{ "access": [] }]
       },
       "patch": {
         "summary": "Owner profile update",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
-        "security": [
-          {
-            "access": []
-          }
-        ],
+        "security": [{ "access": [] }],
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
+            "schema": { "type": "string", "format": "uuid" }
           }
         ],
         "requestBody": {
@@ -176,21 +98,13 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "address": {
-                    "type": "string"
-                  },
-                  "phone": {
-                    "type": "string"
-                  },
-                  "gstin": {
-                    "type": "string"
-                  },
-                  "locale": {
-                    "type": "string"
-                  }
+                  "name": { "type": "string" },
+                  "address": { "type": "string" },
+                  "phone": { "type": "string", "nullable": true },
+                  "gstin": { "type": "string", "nullable": true },
+                  "receiptTagline": { "type": "string", "maxLength": 80 },
+                  "receiptFooter": { "type": "string", "maxLength": 180 },
+                  "locale": { "type": "string" }
                 },
                 "minProperties": 1
               }
@@ -203,12 +117,8 @@
       "get": {
         "summary": "Database readiness",
         "responses": {
-          "200": {
-            "description": "Business table accessible"
-          },
-          "503": {
-            "description": "Database unavailable"
-          }
+          "200": { "description": "Business table accessible" },
+          "503": { "description": "Database unavailable" }
         }
       }
     },
@@ -216,12 +126,8 @@
       "post": {
         "summary": "register",
         "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "201": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
         "requestBody": {
           "required": true,
@@ -231,16 +137,9 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "name": {
-                    "type": "string"
-                  },
-                  "email": {
-                    "type": "string"
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 12
-                  }
+                  "name": { "type": "string" },
+                  "email": { "type": "string" },
+                  "password": { "type": "string", "minLength": 12 }
                 },
                 "required": ["name", "email", "password"]
               }
@@ -265,20 +164,175 @@
           "content": {
             "application/json": {
               "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "email": {
+                        "type": "string"
+                      },
+                      "password": {
+                        "type": "string",
+                        "minLength": 12
+                      }
+                    },
+                    "required": ["email", "password"]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["username", "password"],
+                    "properties": {
+                      "username": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{2,31}$"
+                      },
+                      "password": {
+                        "type": "string",
+                        "minLength": 12,
+                        "writeOnly": true,
+                        "description": "Maximum 72 UTF-8 bytes"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/staff": {
+      "post": {
+        "summary": "Owner creates dedicated staff",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
                 "type": "object",
                 "additionalProperties": false,
+                "required": ["username", "password", "name", "role"],
                 "properties": {
-                  "email": {
-                    "type": "string"
+                  "username": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{2,31}$"
                   },
                   "password": {
                     "type": "string",
-                    "minLength": 12
+                    "minLength": 12,
+                    "writeOnly": true,
+                    "description": "Maximum 72 UTF-8 bytes"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": ["MANAGER", "EMPLOYEE"]
                   }
-                },
-                "required": ["email", "password"]
+                }
               }
             }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/staff/{userId}": {
+      "patch": {
+        "summary": "Owner changes staff access or resets password",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["disabled"],
+                    "properties": {
+                      "disabled": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["password"],
+                    "properties": {
+                      "password": {
+                        "type": "string",
+                        "minLength": 12,
+                        "writeOnly": true,
+                        "description": "Maximum 72 UTF-8 bytes"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Request failed"
           }
         }
       }
@@ -287,48 +341,28 @@
       "post": {
         "summary": "refresh",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
-        "security": [
-          {
-            "refresh": []
-          }
-        ]
+        "security": [{ "refresh": [] }]
       }
     },
     "/auth/logout": {
       "post": {
         "summary": "logout",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
-        "security": [
-          {
-            "refresh": []
-          }
-        ]
+        "security": [{ "refresh": [] }]
       }
     },
     "/auth/forgot-password": {
       "post": {
         "summary": "forgot password",
         "responses": {
-          "202": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "202": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
         "requestBody": {
           "required": true,
@@ -337,11 +371,7 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "email": {
-                    "type": "string"
-                  }
-                },
+                "properties": { "email": { "type": "string" } },
                 "required": ["email"]
               }
             }
@@ -353,12 +383,8 @@
       "post": {
         "summary": "reset password",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
         "requestBody": {
           "required": true,
@@ -368,13 +394,8 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "token": {
-                    "type": "string"
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 12
-                  }
+                  "token": { "type": "string" },
+                  "password": { "type": "string", "minLength": 12 }
                 },
                 "required": ["token", "password"]
               }
@@ -387,18 +408,10 @@
       "post": {
         "summary": "accept invitation",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
-        "security": [
-          {
-            "access": []
-          }
-        ],
+        "security": [{ "access": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -406,11 +419,7 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "token": {
-                    "type": "string"
-                  }
-                },
+                "properties": { "token": { "type": "string" } },
                 "required": ["token"]
               }
             }
@@ -422,45 +431,26 @@
       "get": {
         "summary": "me",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
-        "security": [
-          {
-            "access": []
-          }
-        ]
+        "security": [{ "access": [] }]
       }
     },
     "/businesses/{id}/members": {
       "get": {
         "summary": "Owner or manager roster",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
-        "security": [
-          {
-            "access": []
-          }
-        ],
+        "security": [{ "access": [] }],
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
+            "schema": { "type": "string", "format": "uuid" }
           }
         ]
       }
@@ -469,27 +459,16 @@
       "post": {
         "summary": "Owner invitation",
         "responses": {
-          "202": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "202": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
-        "security": [
-          {
-            "access": []
-          }
-        ],
+        "security": [{ "access": [] }],
         "parameters": [
           {
             "in": "path",
             "name": "id",
             "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
+            "schema": { "type": "string", "format": "uuid" }
           }
         ],
         "requestBody": {
@@ -500,13 +479,8 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "email": {
-                    "type": "string"
-                  },
-                  "role": {
-                    "type": "string",
-                    "enum": ["EMPLOYEE", "MANAGER"]
-                  }
+                  "email": { "type": "string" },
+                  "role": { "type": "string", "enum": ["EMPLOYEE", "MANAGER"] }
                 },
                 "required": ["email", "role"]
               }
@@ -519,22 +493,680 @@
       "patch": {
         "summary": "Owner role change",
         "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Request failed"
-          }
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
         },
+        "security": [{ "access": [] }],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "role": { "type": "string", "enum": ["EMPLOYEE", "MANAGER"] }
+                },
+                "required": ["role"]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Owner removal of non-owner",
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
+        },
+        "security": [{ "access": [] }],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ]
+      }
+    },
+    "/businesses/{id}/inventory/categories": {
+      "get": {
+        "summary": "List product categories for an active business",
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }]
+      },
+      "post": {
+        "summary": "Create category",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "201": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name"],
+                "properties": { "name": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/inventory/products": {
+      "get": {
+        "summary": "Search active products, 25 per page",
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Request failed" }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "barcode",
+            "in": "query",
+            "description": "Exact match including leading zeros",
+            "schema": { "type": "string", "maxLength": 100 }
+          },
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["active", "out", "low", "archived"]
+            }
+          }
+        ],
+        "security": [{ "access": [] }]
+      },
+      "post": {
+        "summary": "Create product with opening balance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "201": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "sku",
+                  "barcode",
+                  "category",
+                  "purchasePrice",
+                  "sellingPrice",
+                  "minimum",
+                  "unit",
+                  "stock"
+                ],
+                "properties": {
+                  "name": { "type": "string" },
+                  "sku": { "type": "string" },
+                  "barcode": { "type": "string" },
+                  "category": { "type": "string" },
+                  "purchasePrice": { "type": "string" },
+                  "sellingPrice": { "type": "string" },
+                  "mrp": { "type": "string", "nullable": true },
+                  "gstRate": { "type": "string", "nullable": true },
+                  "gstInclusive": {
+                    "oneOf": [
+                      { "type": "boolean" },
+                      { "type": "string", "enum": ["true", "false"] }
+                    ]
+                  },
+                  "minimum": { "type": "string" },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["STANDARD", "LOOSE", "PACKAGED"]
+                  },
+                  "packLabel": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "nullable": true
+                  },
+                  "unit": { "type": "string" },
+                  "stock": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/inventory/products/{item}": {
+      "patch": {
+        "summary": "Replace editable product fields",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "sku",
+                  "barcode",
+                  "category",
+                  "purchasePrice",
+                  "sellingPrice",
+                  "minimum"
+                ],
+                "properties": {
+                  "name": { "type": "string" },
+                  "sku": { "type": "string" },
+                  "barcode": { "type": "string" },
+                  "category": { "type": "string" },
+                  "purchasePrice": { "type": "string" },
+                  "sellingPrice": { "type": "string" },
+                  "mrp": { "type": "string", "nullable": true },
+                  "gstRate": { "type": "string", "nullable": true },
+                  "gstInclusive": {
+                    "oneOf": [
+                      { "type": "boolean" },
+                      { "type": "string", "enum": ["true", "false"] }
+                    ]
+                  },
+                  "minimum": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/inventory/products/{item}/archive": {
+      "post": {
+        "summary": "Archive a zero-stock product",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        }
+      }
+    },
+    "/businesses/{id}/inventory/products/{item}/adjust": {
+      "post": {
+        "summary": "Apply a signed stock delta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "201": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["delta", "reason"],
+                "properties": {
+                  "delta": { "type": "string" },
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/inventory/products/{item}/history": {
+      "get": {
+        "summary": "Stock movement history",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        }
+      }
+    },
+    "/businesses/{id}/inventory/categories/{item}": {
+      "patch": {
+        "summary": "Rename category",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "path",
+            "name": "item",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name"],
+                "properties": { "name": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/inventory/import": {
+      "post": {
+        "summary": "Create an atomic batch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "201": { "description": "Success" },
+          "400": { "description": "Invalid input" },
+          "403": { "description": "Owner or manager required" },
+          "409": { "description": "Duplicate code or invalid stock state" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "sku",
+                    "barcode",
+                    "category",
+                    "purchasePrice",
+                    "sellingPrice",
+                    "minimum",
+                    "unit",
+                    "stock"
+                  ],
+                  "properties": {
+                    "name": { "type": "string" },
+                    "sku": { "type": "string" },
+                    "barcode": { "type": "string" },
+                    "category": { "type": "string" },
+                    "purchasePrice": { "type": "string" },
+                    "sellingPrice": { "type": "string" },
+                    "mrp": { "type": "string", "nullable": true },
+                    "gstRate": { "type": "string", "nullable": true },
+                    "gstInclusive": {
+                      "oneOf": [
+                        { "type": "boolean" },
+                        { "type": "string", "enum": ["true", "false"] }
+                      ]
+                    },
+                    "minimum": { "type": "string" },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["STANDARD", "LOOSE", "PACKAGED"]
+                    },
+                    "packLabel": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "nullable": true
+                    },
+                    "unit": { "type": "string" },
+                    "stock": { "type": "string" }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 25
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices": {
+      "post": {
+        "summary": "Issue invoice and deduct stock atomically",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
         "security": [
           {
             "access": []
           }
         ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or invalid balance"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["requestId", "method", "paid", "lines"],
+                    "properties": {
+                      "requestId": {
+                        "type": "string"
+                      },
+                      "method": {
+                        "type": "string",
+                        "enum": ["CASH", "UPI", "CARD", "CREDIT"]
+                      },
+                      "paid": {
+                        "type": "string"
+                      },
+                      "lines": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["productId", "price", "quantity"],
+                          "properties": {
+                            "productId": {
+                              "type": "string"
+                            },
+                            "price": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "string"
+                            },
+                            "taxRate": {
+                              "type": "string",
+                              "default": "0"
+                            },
+                            "discount": {
+                              "type": "string",
+                              "default": "0"
+                            }
+                          }
+                        }
+                      },
+                      "customer": {
+                        "type": "string"
+                      },
+                      "customerId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "dueDate": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["requestId", "lines", "tender"],
+                    "properties": {
+                      "requestId": {
+                        "type": "string"
+                      },
+                      "lines": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["productId", "price", "quantity"],
+                          "properties": {
+                            "productId": {
+                              "type": "string"
+                            },
+                            "price": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "string"
+                            },
+                            "taxRate": {
+                              "type": "string",
+                              "default": "0"
+                            },
+                            "discount": {
+                              "type": "string",
+                              "default": "0"
+                            }
+                          }
+                        }
+                      },
+                      "customer": {
+                        "type": "string"
+                      },
+                      "customerId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "dueDate": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "tender": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["cash", "upi", "card"],
+                        "properties": {
+                          "cash": {
+                            "type": "string",
+                            "pattern": "^[0-9]{1,28}([.][0-9]{1,2})?$"
+                          },
+                          "upi": {
+                            "type": "string",
+                            "pattern": "^[0-9]{1,28}([.][0-9]{1,2})?$"
+                          },
+                          "card": {
+                            "type": "string",
+                            "pattern": "^[0-9]{1,28}([.][0-9]{1,2})?$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "description": "Use tender for split payments. Cash change is calculated by the server. Unpaid balances require an active customerId. Reuse the parked requestId and revision on resume."
+      },
+      "get": {
+        "summary": "Search invoices",
         "parameters": [
           {
-            "in": "path",
             "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
@@ -542,8 +1174,1942 @@
             }
           },
           {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "named",
+                "outstanding",
+                "overdue",
+                "paid",
+                "partial",
+                "credit",
+                "cancelled"
+              ],
+              "default": "all"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict or invalid balance"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/parked": {
+      "get": {
+        "summary": "List my open drafts",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
             "in": "path",
-            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        }
+      },
+      "post": {
+        "summary": "Park or update my draft without reserving stock",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["requestId", "lines"],
+                "properties": {
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["productId", "price", "quantity"],
+                      "properties": {
+                        "productId": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "string"
+                        },
+                        "taxRate": {
+                          "type": "string",
+                          "default": "0"
+                        },
+                        "discount": {
+                          "type": "string",
+                          "default": "0"
+                        }
+                      }
+                    }
+                  },
+                  "customer": {
+                    "type": "string"
+                  },
+                  "customerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/parked/{billId}": {
+      "get": {
+        "summary": "Resume with current product prices and balances",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "billId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Discard my parked revision",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "billId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["revision"],
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}": {
+      "get": {
+        "summary": "Read invoice with payment history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid request" },
+          "403": { "description": "Permission denied" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Conflict or invalid balance" }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}/pdf": {
+      "get": {
+        "summary": "Download invoice PDF",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["A4", "58", "80"],
+              "default": "A4"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "400": { "description": "Invalid request" },
+          "403": { "description": "Permission denied" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Conflict or invalid balance" }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}/payments": {
+      "post": {
+        "summary": "Record receipt against unpaid balance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid request" },
+          "403": { "description": "Permission denied" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Conflict or invalid balance" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["requestId", "method", "amount"],
+                "properties": {
+                  "requestId": { "type": "string" },
+                  "method": {
+                    "type": "string",
+                    "enum": ["CASH", "UPI", "CARD"]
+                  },
+                  "amount": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}/returns/preview": {
+      "post": {
+        "summary": "Preview a credit note and exchange settlement",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "reason": "Damaged packaging",
+                "method": "UPI",
+                "items": [
+                  {
+                    "productId": "33a11d96-6683-49bd-84c5-95dc4c4b20c5",
+                    "good": "0",
+                    "damaged": "1"
+                  }
+                ],
+                "replacements": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Review invoice, quantities or settlement"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}/returns": {
+      "post": {
+        "summary": "Post reviewed return and optional exchange",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "reason": "Damaged packaging",
+                "method": "UPI",
+                "items": [
+                  {
+                    "productId": "33a11d96-6683-49bd-84c5-95dc4c4b20c5",
+                    "good": "0",
+                    "damaged": "1"
+                  }
+                ],
+                "replacements": [],
+                "requestId": "64a7d30a-68db-4bd8-84d8-0a600d40b02a",
+                "quote": "<preview quote>"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Review invoice, quantities or settlement"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}/cancellations": {
+      "post": {
+        "summary": "Request cancellation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "reason": "Order entered twice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Review invoice, quantities or settlement"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}/cancellations/{requestId}": {
+      "post": {
+        "summary": "Review another member's request",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "status": "APPROVED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Review invoice, quantities or settlement"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/invoices/{invoiceId}/cancel": {
+      "post": {
+        "summary": "Owner or manager reversal without transferring money",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid request" },
+          "403": { "description": "Permission denied" },
+          "404": { "description": "Not found" },
+          "409": { "description": "Conflict or invalid balance" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["reason"],
+                "properties": { "reason": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/customers": {
+      "get": {
+        "summary": "List contacts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        }
+      },
+      "post": {
+        "summary": "Create contact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "201": { "description": "Success" },
+          "default": { "description": "Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "nullable": true },
+                  "phone": { "type": "string", "nullable": true },
+                  "address": { "type": "string", "nullable": true }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/customers/{record}": {
+      "patch": {
+        "summary": "Update contact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "nullable": true },
+                  "phone": { "type": "string", "nullable": true },
+                  "address": { "type": "string", "nullable": true }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/suppliers": {
+      "get": {
+        "summary": "List contacts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        }
+      },
+      "post": {
+        "summary": "Create contact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "201": { "description": "Success" },
+          "default": { "description": "Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "nullable": true },
+                  "phone": { "type": "string", "nullable": true },
+                  "address": { "type": "string", "nullable": true },
+                  "leadDays": { "type": "integer", "nullable": true }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/suppliers/{record}": {
+      "patch": {
+        "summary": "Update contact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "nullable": true },
+                  "phone": { "type": "string", "nullable": true },
+                  "address": { "type": "string", "nullable": true },
+                  "leadDays": { "type": "integer", "nullable": true }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/customers/{record}/ledger": {
+      "get": {
+        "summary": "Customer ledger",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        }
+      }
+    },
+    "/businesses/{id}/operations/match/{record}": {
+      "post": {
+        "summary": "Match invoice or update due date",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "customerId": { "type": "string", "format": "uuid" },
+                  "dueDate": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  }
+                },
+                "required": ["customerId", "dueDate"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/purchases": {
+      "get": {
+        "summary": "Order history",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Literal supplier invoice or order reference search",
+            "schema": { "type": "string", "maxLength": 80 }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "supplierId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        }
+      },
+      "post": {
+        "summary": "Place order",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "201": { "description": "Success" },
+          "default": { "description": "Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "supplierId": { "type": "string", "format": "uuid" },
+                  "reference": { "type": "string" },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "productId": { "type": "string", "format": "uuid" },
+                        "quantity": { "type": "string" },
+                        "unitCost": { "type": "string" }
+                      }
+                    }
+                  }
+                },
+                "required": ["supplierId", "reference", "items"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/customers/{record}/collections": {
+      "post": {
+        "summary": "Collect oldest invoices first or apply available store credit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "requestId": "981ce387-b065-42ae-86ed-3fe10e125280",
+                "method": "UPI",
+                "amount": "125.00"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Owner or manager required"
+          },
+          "409": {
+            "description": "Posting conflict"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/suppliers/{record}/ledger": {
+      "get": {
+        "summary": "List received supplier invoices, verified balances and payment splits",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Owner or manager required"
+          },
+          "409": {
+            "description": "Posting conflict"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/purchases/{record}/payments": {
+      "post": {
+        "summary": "Record a verified supplier invoice payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "requestId": "981ce387-b065-42ae-86ed-3fe10e125281",
+                "cash": "100",
+                "upi": "25",
+                "card": "0"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "403": {
+            "description": "Owner or manager required"
+          },
+          "409": {
+            "description": "Posting conflict"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/purchases/{record}/receive": {
+      "post": {
+        "summary": "Receive order with optional freight, dueDate and split payment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          },
+          {
+            "name": "record",
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" },
+            "required": true
+          }
+        ],
+        "security": [{ "access": [] }],
+        "responses": {
+          "200": { "description": "Success" },
+          "default": { "description": "Error" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "invoice": { "type": "string" },
+                  "invoiceDate": { "type": "string", "format": "date" }
+                },
+                "required": ["invoice", "invoiceDate"]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/expenses": {
+      "get": {
+        "summary": "Filtered expense history and posted totals for management",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "export",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Record an expense with optional subcategory, receipt and recurrence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "category",
+                  "method",
+                  "amount",
+                  "date",
+                  "description"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/expense-requests": {
+      "get": {
+        "summary": "View own expense requests",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Submit a pending expense for independent review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "category",
+                  "method",
+                  "amount",
+                  "date",
+                  "description"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/expenses/recurring": {
+      "get": {
+        "summary": "List active schedules",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/expenses/{expenseId}/schedule": {
+      "post": {
+        "summary": "Confirm a due occurrence or stop its schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "action": "CONFIRM",
+                "due": "2026-12-01"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/expenses/{expenseId}/decision": {
+      "post": {
+        "summary": "Approve, reject or void an expense",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "status": "REJECTED",
+                "reason": "Duplicate request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/expenses/{expenseId}/receipt": {
+      "get": {
+        "summary": "View receipt as management",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/operations/expense-requests/{expenseId}/receipt": {
+      "get": {
+        "summary": "View own receipt",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/activity": {
+      "get": {
+        "summary": "Invoice counts, product availability and action list",
+        "security": [{ "access": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["30", "60", "90"],
+              "default": "30"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Business activity snapshot" },
+          "400": { "description": "Invalid window" },
+          "404": { "description": "Business unavailable" }
+        }
+      }
+    },
+    "/businesses/{id}/galla": {
+      "get": {
+        "summary": "Day drawer totals and history for management, current handover status for employees",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Insufficient permission"
+          },
+          "409": {
+            "description": "Invalid journal, concurrent change or closed period"
+          }
+        }
+      },
+      "post": {
+        "summary": "Record an opening, handover, close or owner reopening",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Insufficient permission"
+          },
+          "409": {
+            "description": "Invalid journal, concurrent change or closed period"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action",
+                  "date",
+                  "version",
+                  "digest",
+                  "note"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "HANDOVER",
+                      "CLOSE",
+                      "REOPEN"
+                    ]
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "digest": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  },
+                  "cash": {
+                    "type": "string"
+                  },
+                  "upi": {
+                    "type": "string"
+                  },
+                  "card": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/businesses/{id}/accounting": {
+      "get": {
+        "summary": "Monthly statements, control checks and closed-period status",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "2026-12"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Insufficient permission"
+          },
+          "409": {
+            "description": "Invalid journal, concurrent change or closed period"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/accounting/journal": {
+      "post": {
+        "summary": "Owner posts a balanced journal or reversal",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string",
@@ -556,30 +3122,38 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "role": {
-                    "type": "string",
-                    "enum": ["EMPLOYEE", "MANAGER"]
-                  }
-                },
-                "required": ["role"]
+                "type": "object"
+              },
+              "example": {
+                "kind": "CAPITAL",
+                "date": "2026-12-01",
+                "requestId": "f729b284-7e46-4b5e-9085-03528fe52135",
+                "memo": "Initial funding",
+                "account": "BANK",
+                "amount": "5000.00"
               }
             }
           }
-        }
-      },
-      "delete": {
-        "summary": "Owner removal of non-owner",
+        },
         "responses": {
-          "200": {
+          "201": {
             "description": "Success"
           },
-          "default": {
-            "description": "Request failed"
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Insufficient permission"
+          },
+          "409": {
+            "description": "Invalid journal, concurrent change or closed period"
           }
-        },
+        }
+      }
+    },
+    "/businesses/{id}/accounting/period": {
+      "post": {
+        "summary": "Owner closes or reopens the reviewed month",
         "security": [
           {
             "access": []
@@ -587,39 +3161,100 @@
         ],
         "parameters": [
           {
-            "in": "path",
             "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
             "in": "path",
-            "name": "userId",
             "required": true,
             "schema": {
               "type": "string",
               "format": "uuid"
             }
           }
-        ]
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "action": "CLOSE",
+                "month": "2026-12",
+                "version": 0,
+                "digest": "<digest from GET>",
+                "reason": "Checked control balances"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "403": {
+            "description": "Insufficient permission"
+          },
+          "409": {
+            "description": "Invalid journal, concurrent change or closed period"
+          }
+        }
+      }
+    },
+    "/businesses/{id}/analytics": {
+      "get": {
+        "summary": "Owner and manager financial reports, forecasts and alerts",
+        "security": [{ "access": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["30", "60", "90"],
+              "default": "30"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "schema": { "type": "string", "format": "date" }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["day", "week", "month", "year"]
+            }
+          },
+          {
+            "name": "margin",
+            "in": "query",
+            "schema": { "type": "number", "minimum": 0, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Period results and current balances" },
+          "400": { "description": "Invalid window" },
+          "403": { "description": "Insufficient role" },
+          "404": { "description": "Business unavailable" }
+        }
       }
     }
   },
   "components": {
     "securitySchemes": {
-      "access": {
-        "type": "apiKey",
-        "in": "cookie",
-        "name": "access"
-      },
-      "refresh": {
-        "type": "apiKey",
-        "in": "cookie",
-        "name": "refresh"
-      }
+      "access": { "type": "apiKey", "in": "cookie", "name": "access" },
+      "refresh": { "type": "apiKey", "in": "cookie", "name": "refresh" }
     }
   }
 }

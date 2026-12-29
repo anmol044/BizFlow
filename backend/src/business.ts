@@ -1,8 +1,23 @@
-import { digest, email, token, type Security } from "./auth.js";
+import bcrypt from "bcryptjs";
+import {
+  password,
+  username,
+  digest,
+  email,
+  token,
+  type Security,
+} from "./auth.js";
 import { Router, type RequestHandler } from "express";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { send, fail } from "./http.js";
+import { operations } from "./operations.js";
+import { invoices } from "./invoices.js";
+import { inventory } from "./inventory.js";
+import { galla } from "./galla.js";
+import { accounting } from "./accounting.js";
+import { analytics } from "./analytics.js";
+import { activity } from "./activity.js";
 const profile = z.strictObject({
   name: z.string().trim().min(1).max(120),
   address: z.string().trim().max(500).optional(),
@@ -31,6 +46,7 @@ export function businesses(
   const router = Router();
   router.use(authenticate);
   router.post("/", async (req, res) => {
+    if (res.locals.user?.managedById) return fail(res, 403, "FORBIDDEN");
     const input = profile.parse(req.body);
     const business = await db.business.create({
       data: {
@@ -51,6 +67,7 @@ export function businesses(
       await db.business.findMany({
         where: {
           archivedAt: null,
+          id: res.locals.user?.managedById ?? undefined,
           members: { some: { userId: res.locals.userId } },
           name: { contains: q, mode: "insensitive" },
         },
@@ -62,6 +79,11 @@ export function businesses(
   });
   router.use("/:id", async (req, res, next) => {
     const businessId = z.uuid().parse(req.params.id);
+    if (
+      res.locals.user?.managedById &&
+      res.locals.user.managedById !== businessId
+    )
+      return fail(res, 404, "NOT_FOUND");
     const member = await db.businessMember.findFirst({
       where: {
         businessId,
@@ -74,12 +96,108 @@ export function businesses(
     res.locals.member = member;
     next();
   });
+  router.use("/:id/operations", operations(db));
+  router.use("/:id/galla", galla(db));
+  router.use("/:id/accounting", accounting(db));
+  router.use("/:id/analytics", analytics(db));
+  router.use("/:id/activity", activity(db));
+  router.use("/:id/invoices", invoices(db));
+  router.use("/:id/inventory", inventory(db));
   router.get("/:id", (_req, res) =>
     send(res, { ...res.locals.member.business, role: res.locals.member.role }),
   );
   const owner: RequestHandler = (_req, res, next) =>
     res.locals.member.role === "OWNER" ? next() : fail(res, 403, "FORBIDDEN");
   const role = z.enum(["MANAGER", "EMPLOYEE"]);
+  router.post("/:id/staff", owner, async (req, res) => {
+    const {
+      name,
+      username: login,
+      password: secret,
+      role: access,
+    } = z
+      .strictObject({
+        name: z.string().trim().min(1).max(100),
+        username,
+        password,
+        role,
+      })
+      .parse(req.body);
+    const businessId = res.locals.member.businessId;
+    const passwordHash = await bcrypt.hash(secret, 12);
+    const staff = await db.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          name,
+          username: login,
+          managedById: businessId,
+          passwordHash,
+          memberships: { create: { businessId, role: access } },
+        },
+        select: { id: true, name: true, username: true },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: res.locals.userId,
+          businessId,
+          targetId: created.id,
+          action: "staff.created." + access,
+        },
+      });
+      return created;
+    });
+    send(res, staff, 201);
+  });
+  router.patch("/:id/staff/:userId", owner, async (req, res) => {
+    const businessId = res.locals.member.businessId;
+    const id = z.uuid().parse(req.params.userId);
+    const input = z
+      .union([
+        z.strictObject({ disabled: z.boolean() }),
+        z.strictObject({ password }),
+      ])
+      .parse(req.body);
+    const hash =
+      "password" in input ? await bcrypt.hash(input.password, 12) : undefined;
+    const enabling = "disabled" in input && !input.disabled;
+    const changed = await db.$transaction(async (tx) => {
+      const result = await tx.user.updateMany({
+        where: {
+          id,
+          managedById: businessId,
+          platformAdmin: false,
+          memberships: {
+            some: { businessId, role: { in: ["EMPLOYEE", "MANAGER"] } },
+          },
+          ...(enabling ? { disabledAt: { not: null } } : {}),
+        },
+        data: hash
+          ? { passwordHash: hash }
+          : { disabledAt: enabling ? null : new Date() },
+      });
+      if (!result.count) return false;
+      if (!enabling)
+        await tx.refreshSession.updateMany({
+          where: { userId: id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      await tx.auditLog.create({
+        data: {
+          actorId: res.locals.userId,
+          businessId,
+          targetId: id,
+          action: hash
+            ? "staff.password_reset"
+            : enabling
+              ? "staff.enabled"
+              : "staff.disabled",
+        },
+      });
+      return true;
+    });
+    if (!changed) return fail(res, 404, "NOT_FOUND");
+    send(res, null);
+  });
   router.get("/:id/members", async (req, res) => {
     if (res.locals.member.role === "EMPLOYEE")
       return fail(res, 403, "FORBIDDEN");
@@ -90,7 +208,15 @@ export function businesses(
         where: { businessId: res.locals.member.businessId },
         select: {
           role: true,
-          user: { select: { id: true, name: true, email: true } },
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              username: true,
+              disabledAt: true,
+            },
+          },
         },
         orderBy: { userId: "asc" },
         take: limit,
@@ -101,7 +227,13 @@ export function businesses(
   router.patch("/:id", owner, async (req, res) => {
     const { locale, ...data } = profile
       .partial()
-      .extend({ locale: z.enum(["en-IN", "hi-IN", "gu-IN"]).optional() })
+      .extend({
+        locale: z.enum(["en-IN", "hi-IN", "gu-IN"]).optional(),
+        phone: profile.shape.phone.nullable(),
+        gstin: profile.shape.gstin.nullable(),
+        receiptTagline: z.string().trim().max(80).optional(),
+        receiptFooter: z.string().trim().max(180).optional(),
+      })
       .refine((v) => Object.keys(v).length > 0)
       .parse(req.body);
     send(
@@ -159,6 +291,27 @@ export function businesses(
       req.method === "PATCH" ? z.strictObject({ role }).parse(req.body) : null;
     const where = { businessId, userId, role: { not: "OWNER" as const } };
     const ok = await db.$transaction(async (tx) => {
+      if (!update) {
+        const member = await tx.businessMember.findFirst({
+          where,
+          select: { user: { select: { email: true } } },
+        });
+        if (!member) return false;
+        if (!member.user.email) {
+          await tx.user.update({
+            where: { id: userId, managedById: businessId },
+            data: { disabledAt: new Date() },
+          });
+          await tx.refreshSession.updateMany({
+            where: { userId, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
+        } else
+          await tx.invitation.updateMany({
+            where: { businessId, email: member.user.email, acceptedAt: null },
+            data: { expiresAt: new Date(), digest: digest(token()) },
+          });
+      }
       const result = update
         ? await tx.businessMember.updateMany({ where, data: update })
         : await tx.businessMember.deleteMany({ where });

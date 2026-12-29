@@ -66,6 +66,8 @@ try {
     "--config",
     "vitest.integration.ts",
   ]);
+  if (process.argv.includes("--verify"))
+    run(process.execPath, ["--import", "tsx", "verify.mjs"]);
 } finally {
   run("pg_ctl", ["-D", dir, "-m", "fast", "-w", "stop"]);
 }

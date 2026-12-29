@@ -1,0 +1,177 @@
+.billing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(310px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.billing .catalog-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: 12px 0;
+}
+.billing .entry {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.billing .entry > div:first-child {
+  flex: 1;
+  min-width: 100px;
+}
+.billing small {
+  display: block;
+  margin: 5px 0;
+}
+.billing .hint,
+.billing .empty {
+  color: #55614f;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.billing .empty {
+  padding: 36px 10px;
+  text-align: center;
+  border: 1px dashed #c3ceb7;
+  border-radius: 14px;
+}
+.billing label {
+  margin: 12px 0;
+}
+.billing input[aria-invalid="true"] {
+  border-color: #963535;
+}
+@media (max-width: 850px) {
+  .billing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .billing section:first-child {
+    max-height: 46vh;
+    overflow: auto;
+  }
+}
+.sales .catalog-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.sales > section .entry {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sales > section small {
+  display: block;
+}
+.sales summary.cancel {
+  width: auto;
+  height: auto;
+  display: inline-block;
+  color: #963535;
+  padding: 8px;
+  background: #fff2f0;
+  border-radius: 10px;
+}
+.billing .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sales .fields label {
+  min-width: 0;
+}
+.sales details {
+  position: static;
+}
+
+.sales .pos-quantity {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: end;
+  gap: 8px;
+  margin-block: 12px;
+}
+.sales .pos-quantity label {
+  margin: 0;
+  min-width: 0;
+}
+.sales .pos-quantity button {
+  height: 40px;
+  font-size: 18px;
+}
+.sales .pos-keys {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.sales kbd {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+.sales .entry {
+  overflow-wrap: anywhere;
+}
+.sales .scanner {
+  padding: 0 12px;
+  background: #f5f7ee;
+  border-radius: 12px;
+  display: flow-root;
+}
+
+.sales .payment-summary,
+.sales .parked section {
+  background: #f3f7eb;
+  padding: 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.sales .payment-summary .row + .row {
+  margin-top: 8px;
+}
+.sales .payment-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  gap: 8px;
+}
+.sales .tender label {
+  margin: 0;
+  min-width: 0;
+}
+.sales .tender,
+.sales .tender select,
+.sales .tender input {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.sales .tender {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sales .parked .entry {
+  padding-block: 10px;
+  border-bottom: 1px solid #d3dccc;
+}
+.sales .parked small {
+  display: block;
+}
+
+.sales .return-draft {
+  overflow-wrap: anywhere;
+}
+.sales .return-draft fieldset,
+.sales .return-draft label,
+.sales .return-draft input,
+.sales .return-draft legend {
+  min-width: 0;
+  max-width: 100%;
+}
+.sales .return-draft fieldset {
+  margin-block: 12px;
+}
+.sales .return-draft summary {
+  cursor: pointer;
+  font-weight: 700;
+}

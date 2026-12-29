@@ -1,8 +1,10 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { withWeb } from "./web.js";
+const hosted = process.env.BIZFLOW_WEB === "1";
+import { database } from "./database.js";
 import { z } from "zod";
 import { createApp } from "./app.js";
-import nodemailer from "nodemailer";
+import { delivery } from "./delivery.js";
 import { log } from "./http.js";
 const config = z
   .object({
@@ -20,31 +22,28 @@ const config = z
     MAIL_FROM: z.email().optional(),
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   })
-  .parse(process.env);
-const db = new PrismaClient();
+  .parse({
+    ...process.env,
+    APP_ORIGIN:
+      process.env.APP_ORIGIN ??
+      (hosted ? process.env.RENDER_EXTERNAL_URL : undefined),
+  });
+const db = database(process.env.DATABASE_URL);
 if (
   process.env.NODE_ENV === "production" &&
   !config.APP_ORIGIN.startsWith("https:")
 )
   throw Error("HTTPS required");
-const mail = config.SMTP_URL
-  ? nodemailer.createTransport({ url: config.SMTP_URL, requireTLS: true })
-  : null;
 const app = createApp(db, config.APP_ORIGIN, {
   secret: config.JWT_SECRET,
   deliver:
-    mail && config.MAIL_FROM
-      ? async (to, kind, token) => {
-          await mail.sendMail({
-            from: config.MAIL_FROM,
-            to,
-            subject: "BizFlow " + kind,
-            text: config.APP_ORIGIN + "/" + kind + "#token=" + token,
-          });
-        }
+    config.SMTP_URL && config.MAIL_FROM
+      ? delivery(config.SMTP_URL, config.MAIL_FROM, config.APP_ORIGIN)
       : undefined,
 });
-const server = app.listen(config.PORT, "127.0.0.1", () =>
+if (hosted && process.env.RENDER === "true") app.set("trust proxy", 1);
+const site = hosted ? withWeb(app, "public") : app;
+const server = site.listen(config.PORT, hosted ? "0.0.0.0" : "127.0.0.1", () =>
   log.info({ port: config.PORT }, "API listening"),
 );
 for (const signal of ["SIGINT", "SIGTERM"])
